@@ -495,4 +495,50 @@ async function loadReports(){
  const [patients,encounters,finance]=await Promise.all([countRows("patients"),countRows("encounters"),loadFinance()]);
  $("reportPatients").textContent=patients;$("reportEncounters").textContent=encounters;$("reportPayments").textContent=formatAOA(finance.sum);
       }
-  
+  async function loadAudit(){
+ const {data,error}=await db.from("audit_logs").select("created_at,actor_id,action,table_name,record_id,details").order("created_at",{ascending:false}).limit(200);
+ if(error)throw error;
+ $("auditTable").innerHTML=data?.length?data.map(a=>`<tr><td>${new Date(a.created_at).toLocaleString("pt-PT")}</td><td>${a.actor_id||"—"}</td><td>${escapeHTML(a.action)}</td><td>${escapeHTML(a.table_name)}</td><td>${escapeHTML(JSON.stringify(a.details||{}))}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sem registos de auditoria disponíveis.</td></tr>';
+}
+const pageTitles={dashboard:"Visão geral","employee-home":"Meu painel",patients:"Pacientes",encounters:"Atendimentos",services:"Serviços e preços",employees:"Funcionários",payments:"Pagamentos",reports:"Relatórios",audit:"Auditoria","my-finance":"Minha faturação"};
+async function navigate(page){
+ if(!pageTitles[page])return;
+ if(currentProfile?.role==="employee" && !["employee-home","patients","encounters","my-finance"].includes(page))return;
+ if(currentProfile?.role==="admin" && page==="employee-home")return;
+ document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));$("page-"+page).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("topTitle").textContent=pageTitles[page];
+ $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
+ if(page==="patients")await loadPatients();
+ if(page==="encounters"){await loadEncounterOptions();await loadEncounters();}
+ if(page==="services")await loadServices();if(page==="employees")await loadEmployees();if(page==="dashboard")await loadDashboard();
+ if(page==="payments")await loadFinance();if(page==="my-finance")await loadFinance();if(page==="reports")await loadReports();if(page==="audit")await loadAudit();
+}
+
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+$("loginForm").addEventListener("submit",signIn);$("logoutButton").addEventListener("click",signOut);
+$("refreshDashboard").addEventListener("click",loadDashboard);$("refreshPatients").addEventListener("click",loadPatients);$("refreshPatients2").addEventListener("click",loadPatients);
+$("patientForm").addEventListener("submit",savePatient);$("cancelPatientEdit").addEventListener("click",resetPatientForm);
+$("encounterForm").addEventListener("submit",saveEncounter);$("customerType").addEventListener("change",updateCustomerType);
+$("addEncounterService").addEventListener("click",()=>{const id=$("encounterService").value;const service=servicesCache.find(s=>s.id===id);const quantity=Number($("encounterQuantity").value);
+ if(!service||!Number.isInteger(quantity)||quantity<1){showMessage("encounterMessage","Seleccione um serviço e uma quantidade válida.",true);return;}
+ encounterCart.push({service_id:service.id,service_name:service.name,unit_price:Number(service.price),quantity,line_total:Number(service.price)*quantity});renderEncounterCart();$("encounterService").value="";$("encounterQuantity").value="1";});
+$("refreshEncounters").addEventListener("click",loadEncounters);$("refreshMyFinance").addEventListener("click",()=>loadFinance().catch(e=>alert(e.message)));$("refreshReports").addEventListener("click",()=>loadReports().catch(e=>alert(e.message)));
+$("serviceForm").addEventListener("submit",saveService);$("cancelServiceEdit").addEventListener("click",resetServiceForm);
+$("refreshServices").addEventListener("click",loadServices);$("refreshEmployees").addEventListener("click",loadEmployees);$("employeeForm").addEventListener("submit",createEmployee);
+$("patientSearch").addEventListener("input",e=>{const term=e.target.value.toLocaleLowerCase("pt");renderPatients(patientsCache.filter(p=>[p.full_name,p.process_number,p.phone].some(v=>(v||"").toLocaleLowerCase("pt").includes(term))));});
+$("menuToggle").addEventListener("click",()=>{$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");});
+$("overlay").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");});
+async function restoreSession(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session){displayLogin();return;}
+ try{
+  const profile=await validateProfile(data.session.user);displayApp(profile,data.session.user.email);
+  if(profile.role==="admin"){await navigate("dashboard");await loadDashboard();}
+  else{await navigate("employee-home");}
+ }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message,true);}
+}
+
+restoreSession();
+</script>
+</body>
+</html>
