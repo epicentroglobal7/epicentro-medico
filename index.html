@@ -131,7 +131,20 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
 
       <section class="page hidden" id="page-employees">
         <div class="page-heading"><div><h1>Funcionários</h1><p>Consultar contas e gerir permissões de acesso.</p></div><button class="refresh-btn" id="refreshEmployees">↻ Actualizar</button></div>
-        <div class="section-note">Aqui pode activar/desactivar funcionários e atribuir acesso clínico. A criação de contas de autenticação será feita através de uma função administrativa protegida; não será exposta no navegador.</div>
+        <div class="section-note">Cadastre contas de funcionários através de uma função administrativa protegida. A palavra-passe é enviada directamente ao servidor seguro e não fica guardada no navegador.</div>
+        <div class="panel">
+          <div class="panel-header"><div><h2>Cadastrar funcionário</h2><p>Criar uma nova conta de acesso ao EPICENTRO.</p></div></div>
+          <form id="employeeForm">
+            <div class="form-grid">
+              <div class="field"><label for="employeeName">Nome completo *</label><input id="employeeName" type="text" autocomplete="name" required maxlength="120" placeholder="Nome do funcionário"></div>
+              <div class="field"><label for="employeeEmail">Email de acesso *</label><input id="employeeEmail" type="email" autocomplete="off" required placeholder="funcionario@exemplo.com"></div>
+              <div class="field"><label for="employeePassword">Palavra-passe inicial *</label><input id="employeePassword" type="password" autocomplete="new-password" minlength="10" required placeholder="Mínimo de 10 caracteres"></div>
+              <div class="field"><label for="employeePasswordConfirm">Confirmar palavra-passe *</label><input id="employeePasswordConfirm" type="password" autocomplete="new-password" minlength="10" required placeholder="Repita a palavra-passe"></div>
+            </div>
+            <button class="primary-btn" id="createEmployeeButton" type="submit">Criar conta de funcionário</button>
+            <div id="employeeCreateMessage" class="message" role="status"></div>
+          </form>
+        </div>
         <div class="panel"><div class="panel-header"><div><h2>Funcionários cadastrados</h2><p>Contas existentes no sistema.</p></div></div>
           <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Estado</th><th>Acesso clínico</th><th>Acções</th></tr></thead><tbody id="employeesTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody></table></div>
           <div id="employeeMessage" class="message" role="status"></div>
@@ -253,6 +266,29 @@ async function saveService(event){
  }catch(error){showMessage("serviceMessage","Não foi possível guardar: "+error.message,true);}
  finally{button.disabled=false;}
 }
+async function createEmployee(event){
+ event.preventDefault();
+ const name=$("employeeName").value.trim();
+ const email=$("employeeEmail").value.trim().toLowerCase();
+ const password=$("employeePassword").value;
+ const confirmation=$("employeePasswordConfirm").value;
+ const button=$("createEmployeeButton");
+ if(password!==confirmation){showMessage("employeeCreateMessage","As palavras-passe não coincidem.",true);return;}
+ if(password.length<10){showMessage("employeeCreateMessage","A palavra-passe deve ter pelo menos 10 caracteres.",true);return;}
+ button.disabled=true;button.textContent="A criar conta...";
+ showMessage("employeeCreateMessage","A validar autorização e a criar a conta...");
+ try{
+  const {data,error}=await db.functions.invoke("create-employee",{body:{full_name:name,email,password}});
+  if(error){let detail=error.message||"Falha ao chamar a função.";try{const payload=await error.context?.json?.();if(payload?.error)detail=payload.error;}catch(_){}throw new Error(detail);}
+  if(data?.error)throw new Error(data.error);
+  $("employeeForm").reset();
+  showMessage("employeeCreateMessage",data?.message||"Funcionário criado com sucesso.");
+  await loadEmployees();await loadDashboard();
+ }catch(error){
+  console.error("create-employee:",error);
+  showMessage("employeeCreateMessage","Não foi possível criar a conta: "+(error.message||"Erro inesperado."),true);
+ }finally{button.disabled=false;button.textContent="Criar conta de funcionário";}
+}
 async function loadEmployees(){
  const body=$("employeesTable");body.innerHTML='<tr><td colspan="4" class="empty">A carregar...</td></tr>';
  try{
@@ -286,7 +322,7 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 $("loginForm").addEventListener("submit",signIn);$("logoutButton").addEventListener("click",signOut);
 $("refreshDashboard").addEventListener("click",loadDashboard);$("refreshPatients").addEventListener("click",loadPatients);
 $("serviceForm").addEventListener("submit",saveService);$("cancelServiceEdit").addEventListener("click",resetServiceForm);
-$("refreshServices").addEventListener("click",loadServices);$("refreshEmployees").addEventListener("click",loadEmployees);
+$("refreshServices").addEventListener("click",loadServices);$("refreshEmployees").addEventListener("click",loadEmployees);$("employeeForm").addEventListener("submit",createEmployee);
 $("patientSearch").addEventListener("input",e=>{const term=e.target.value.toLocaleLowerCase("pt");renderPatients(patientsCache.filter(p=>(p.full_name||"").toLocaleLowerCase("pt").includes(term)));});
 $("menuToggle").addEventListener("click",()=>{$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");});
 $("overlay").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");});
