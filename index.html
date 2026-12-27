@@ -34,6 +34,10 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
 .table-action{padding:7px 9px;border:1px solid #ddd;background:white;border-radius:7px;font-size:11px;margin:2px}.table-action:hover{border-color:var(--orange);color:var(--orange)}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .wide{grid-column:1/-1}.inline-check{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 15px}.inline-check input{width:16px;height:16px;accent-color:var(--orange)}
 .footer{text-align:center;color:#999;font-size:11px;padding:20px}.overlay{display:none}
+.form-hint{font-size:11px;color:#777;margin-top:5px;line-height:1.4}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff0e9;color:#bd4218;font-size:11px}
+.amount{font-weight:bold;color:#18794e}
+
 @media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-toggle{display:block}.topbar{padding:0 15px;height:64px}.content{padding:19px 14px}.stats{gap:10px}.stat-card{padding:14px}.stat-value{font-size:22px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overlay.show{display:block;position:fixed;inset:0;background:#0007;z-index:15}.top-right .admin-pill{display:none}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
 </style>
@@ -51,7 +55,6 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
     <p class="login-footer">EPICENTRO CENTRO MÉDICO<br>Gestão • Saúde • Confiança</p>
   </div>
 </section>
-
 <div id="app" class="hidden">
   <div class="overlay" id="overlay"></div>
   <aside class="sidebar" id="sidebar">
@@ -60,9 +63,12 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
     <button class="nav-btn active" data-page="dashboard" data-admin-only><span class="nav-icon">▦</span> Visão geral</button>
     <div class="nav-label hidden" data-employee-only>ÁREA DE TRABALHO</div>
     <button class="nav-btn hidden" data-page="employee-home" data-employee-only><span class="nav-icon">⌂</span> Meu painel</button>
+    <button class="nav-btn hidden" data-page="patients" data-employee-only><span class="nav-icon">♙</span> Pacientes</button>
+    <button class="nav-btn hidden" data-page="encounters" data-employee-only><span class="nav-icon">✚</span> Atendimentos</button>
+    <button class="nav-btn hidden" data-page="my-finance" data-employee-only><span class="nav-icon">◎</span> Minha faturação</button>
     <div class="nav-label" data-admin-only>GESTÃO CLÍNICA</div>
-    <button class="nav-btn" data-page="patients" data-admin-only><span class="nav-icon">♙</span> Pacientes</button>
-    <button class="nav-btn" data-page="encounters" data-admin-only><span class="nav-icon">✚</span> Atendimentos</button>
+    <button class="nav-btn" data-page="patients" data-operational><span class="nav-icon">♙</span> Pacientes</button>
+    <button class="nav-btn" data-page="encounters" data-operational><span class="nav-icon">✚</span> Atendimentos</button>
     <button class="nav-btn" data-page="services" data-admin-only><span class="nav-icon">▤</span> Serviços e preços</button>
     <div class="nav-label" data-admin-only>ADMINISTRAÇÃO</div>
     <button class="nav-btn" data-page="employees" data-admin-only><span class="nav-icon">♧</span> Funcionários</button>
@@ -86,7 +92,7 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
           <article class="stat-card"><div class="stat-top"><span class="stat-label">Acesso clínico</span><span class="stat-icon">✚</span></div><div class="stat-value" id="employeeClinicalAccess" style="font-size:20px">A verificar</div><div class="stat-note">Permissão atribuída pelo administrador</div></article>
         </div>
         <div class="panel"><div class="panel-header"><div><h2>Bem-vindo ao seu painel</h2><p id="employeePanelName">A sua conta está autenticada.</p></div><span class="status">Sessão activa</span></div>
-          <div class="section-note">O acesso de funcionário está activo. As áreas de atendimentos, registo de pacientes e faturação individual serão disponibilizadas depois de concluirmos e testarmos os respectivos processos e permissões. Os dados financeiros e a administração geral não estão disponíveis neste perfil.</div>
+          <div class="section-note">Pode consultar a lista geral de pacientes e registar atendimentos. Os dados clínicos detalhados dependem da autorização clínica. A faturação apresentada ao funcionário é exclusivamente a sua.</div><div class="quick-grid"><button class="quick-card" data-go="patients"><span>♙</span><strong>Consultar pacientes</strong><small>Pesquisar e cadastrar</small></button><button class="quick-card" data-go="encounters"><span>✚</span><strong>Novo atendimento</strong><small>Registar serviços e pagamentos</small></button><button class="quick-card" data-go="my-finance"><span>◎</span><strong>Minha faturação</strong><small>Consultar os meus recebimentos</small></button></div>
         </div>
       </section>
 
@@ -110,15 +116,63 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
       </section>
 
       <section class="page hidden" id="page-patients">
-        <div class="page-heading"><div><h1>Pacientes</h1><p>Consulta dos registos de pacientes.</p></div></div>
-        <div class="section-note">O cadastro e a edição de processos clínicos serão activados numa etapa própria, com validação dos dados e das permissões.</div>
-        <div class="panel"><div class="action-row"><input class="search-input" id="patientSearch" placeholder="Pesquisar paciente pelo nome..."><button class="refresh-btn" id="refreshPatients">↻ Actualizar</button></div><div class="table-wrap"><table><thead><tr><th>Paciente</th><th>Telefone</th><th>Identificador</th></tr></thead><tbody id="patientsTable"><tr><td colspan="3" class="empty">A carregar...</td></tr></tbody></table></div></div>
+        <div class="page-heading"><div><h1>Pacientes</h1><p>Consultar, pesquisar e cadastrar pacientes.</p></div><button class="refresh-btn" id="refreshPatients">↻ Actualizar</button></div>
+        <div class="panel">
+          <div class="panel-header"><div><h2 id="patientFormTitle">Cadastrar paciente</h2><p>O número de processo é criado automaticamente e permanece associado ao paciente.</p></div></div>
+          <form id="patientForm">
+            <input type="hidden" id="patientId">
+            <div class="form-grid">
+              <div class="field wide"><label for="patientName">Nome completo *</label><input id="patientName" required maxlength="160"></div>
+              <div class="field"><label for="patientBirth">Data de nascimento *</label><input id="patientBirth" type="date" required></div>
+              <div class="field"><label for="patientSex">Sexo</label><select id="patientSex"><option value="">Não indicado</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option><option value="Outro">Outro</option></select></div>
+              <div class="field"><label for="patientPhone">Telefone 1 *</label><input id="patientPhone" required maxlength="40" type="tel"></div>
+              <div class="field"><label for="patientPhone2">Telefone 2</label><input id="patientPhone2" maxlength="40" type="tel"></div>
+              <div class="field wide"><label for="patientAddress">Morada</label><input id="patientAddress" maxlength="250"></div>
+              <div class="field"><label for="patientIdNumber">Documento de identificação</label><input id="patientIdNumber" maxlength="80"></div>
+              <div class="field"><label for="patientBlood">Grupo sanguíneo</label><select id="patientBlood"><option value="">Não indicado</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+              <div class="field wide"><label for="patientEmergency">Contacto de emergência</label><input id="patientEmergency" maxlength="160"></div>
+            </div>
+            <div class="action-row"><button class="primary-btn" id="savePatientButton" type="submit">Guardar paciente</button><button class="refresh-btn hidden" id="cancelPatientEdit" type="button">Cancelar edição</button></div>
+            <div id="patientFormMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="action-row"><input class="search-input" id="patientSearch" placeholder="Pesquisar por nome, processo ou telefone..."><button class="refresh-btn" id="refreshPatients2">↻ Actualizar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>N.º processo</th><th>Paciente</th><th>Telefone</th><th>Estado</th><th>Acções</th></tr></thead><tbody id="patientsTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div>
+        </div>
       </section>
 
       <section class="page hidden" id="page-encounters">
-        <div class="page-heading"><div><h1>Atendimentos</h1><p>Controlo dos atendimentos registados.</p></div></div>
-        <div class="section-note">O sistema contempla pacientes permanentes e atendimentos avulsos. O formulário será activado depois de validar os campos clínicos, financeiros e as regras de encerramento.</div>
-        <div class="panel"><div class="panel-header"><h2>Resumo</h2><span class="status">Base de dados</span></div><div class="stat-value" id="encountersPageCount">—</div><div class="stat-note">Atendimentos registados</div></div>
+        <div class="page-heading"><div><h1>Atendimentos</h1><p>Registar atendimentos permanentes ou avulsos.</p></div><button class="refresh-btn" id="refreshEncounters">↻ Actualizar</button></div>
+        <div class="section-note">Cada atendimento pertence ao funcionário que o regista. Um atendimento avulso não cria processo permanente. Confirme sempre a identidade e os dados necessários antes de prestar cuidados.</div>
+        <div class="panel">
+          <div class="panel-header"><div><h2>Novo atendimento</h2><p>Registe primeiro o atendimento e os serviços prestados.</p></div></div>
+          <form id="encounterForm">
+            <div class="form-grid">
+              <div class="field"><label for="customerType">Tipo de cliente *</label><select id="customerType"><option value="registered">Paciente com processo</option><option value="walk_in">Atendimento avulso</option></select></div>
+              <div class="field" id="registeredPatientField"><label for="encounterPatient">Paciente *</label><select id="encounterPatient" required><option value="">Seleccione um paciente</option></select></div>
+              <div class="field hidden" id="walkNameField"><label for="walkName">Nome do cliente *</label><input id="walkName" maxlength="160"></div>
+              <div class="field"><label for="customerPhone">Telefone 1 *</label><input id="customerPhone" type="tel" required maxlength="40"></div>
+              <div class="field"><label for="customerPhone2">Telefone 2</label><input id="customerPhone2" type="tel" maxlength="40"></div>
+              <div class="field wide"><label for="encounterNotes">Observações administrativas</label><textarea id="encounterNotes" maxlength="1000"></textarea></div>
+            </div>
+            <div class="panel" style="background:#fafafa">
+              <div class="panel-header"><div><h2>Serviços realizados</h2><p>Seleccione um serviço e indique a quantidade.</p></div></div>
+              <div class="form-grid">
+                <div class="field"><label for="encounterService">Serviço *</label><select id="encounterService"><option value="">A carregar serviços...</option></select></div>
+                <div class="field"><label for="encounterQuantity">Quantidade *</label><input id="encounterQuantity" type="number" min="1" step="1" value="1"></div>
+              </div>
+              <button class="refresh-btn" type="button" id="addEncounterService">Adicionar serviço</button>
+              <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Serviço</th><th>Qtd.</th><th>Preço unit.</th><th>Total</th><th></th></tr></thead><tbody id="encounterItemsTable"><tr><td colspan="5" class="empty">Nenhum serviço adicionado.</td></tr></tbody></table></div>
+              <p style="margin-top:12px;text-align:right">Total previsto: <strong id="encounterTotal">0,00 AOA</strong></p>
+            </div>
+            <div class="action-row"><button class="primary-btn" id="saveEncounterButton" type="submit">Registar atendimento</button></div>
+            <div id="encounterMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Os meus atendimentos</h2><p>O funcionário consulta os próprios registos; o administrador consulta os registos gerais.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Total</th><th>Estado</th></tr></thead><tbody id="encountersTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div>
+        </div>
       </section>
 
       <section class="page hidden" id="page-services">
@@ -164,9 +218,10 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
         </div>
       </section>
 
-      <section class="page hidden" id="page-payments"><div class="page-heading"><div><h1>Pagamentos</h1><p>Área de controlo financeiro.</p></div></div><div class="section-note">Os pagamentos serão ligados aos atendimentos, com controlo por funcionário, método de pagamento e recibo. Não estão disponíveis operações financeiras nesta versão.</div><div class="panel"><div class="empty">Módulo financeiro em preparação.</div></div></section>
-      <section class="page hidden" id="page-reports"><div class="page-heading"><div><h1>Relatórios</h1><p>Indicadores gerais e produtividade.</p></div></div><div class="section-note">Os relatórios serão calculados a partir dos atendimentos e pagamentos confirmados. Não apresentaremos valores estimados como receitas reais.</div><div class="panel"><div class="empty">Relatórios em preparação.</div></div></section>
-      <section class="page hidden" id="page-audit"><div class="page-heading"><div><h1>Auditoria</h1><p>Registo e rastreabilidade das operações.</p></div></div><div class="section-note">A auditoria automática precisa de ser configurada na base de dados antes de apresentar estes registos como completos.</div><div class="panel"><div class="empty">Módulo de auditoria em preparação.</div></div></section>
+      <section class="page hidden" id="page-payments"><div class="page-heading"><div><h1>Pagamentos</h1><p>Consultar pagamentos registados.</p></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Atendimento</th><th>Valor</th><th>Método</th><th>Recebido por</th></tr></thead><tbody id="paymentsTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div></div></section>
+      <section class="page hidden" id="page-my-finance"><div class="page-heading"><div><h1>Minha faturação</h1><p>Os seus recebimentos e produção.</p></div><button class="refresh-btn" id="refreshMyFinance">↻ Actualizar</button></div><div class="stats"><article class="stat-card"><div class="stat-label">Total recebido</div><div class="stat-value" id="myFinanceTotal">—</div></article><article class="stat-card"><div class="stat-label">Pagamentos</div><div class="stat-value" id="myFinanceCount">—</div></article></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Método</th><th>Atendimento</th></tr></thead><tbody id="myFinanceTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody></table></div></div></section>
+      <section class="page hidden" id="page-reports"><div class="page-heading"><div><h1>Relatórios</h1><p>Indicadores calculados a partir dos registos disponíveis.</p></div><button class="refresh-btn" id="refreshReports">↻ Actualizar</button></div><div class="stats"><article class="stat-card"><div class="stat-label">Pacientes</div><div class="stat-value" id="reportPatients">—</div></article><article class="stat-card"><div class="stat-label">Atendimentos</div><div class="stat-value" id="reportEncounters">—</div></article><article class="stat-card"><div class="stat-label">Pagamentos recebidos</div><div class="stat-value" id="reportPayments">—</div></article></div><div class="section-note">Os valores são somas dos pagamentos registados, não equivalem automaticamente ao valor total dos serviços prestados.</div></section>
+      <section class="page hidden" id="page-audit"><div class="page-heading"><div><h1>Auditoria</h1><p>Registos de operações disponíveis.</p></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Utilizador</th><th>Acção</th><th>Tabela</th><th>Detalhes</th></tr></thead><tbody id="auditTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div></div></section>
     </div>
     <footer class="footer">EPICENTRO CENTRO MÉDICO · Gestão • Saúde • Confiança</footer>
   </main>
@@ -192,6 +247,7 @@ function displayApp(profile,email){
  $("topRole").textContent=isAdmin?"ADMINISTRADOR":"FUNCIONÁRIO";
  document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.toggle("hidden",!isAdmin));
  document.querySelectorAll("[data-employee-only]").forEach(el=>el.classList.toggle("hidden",isAdmin));
+ document.querySelectorAll("[data-operational]").forEach(el=>el.classList.toggle("hidden",false));
  if(!isAdmin){
    $("employeeWelcome").textContent=`Olá, ${profile.full_name||"funcionário"}!`;
    $("employeePanelName").textContent=`Sessão iniciada como ${email||"funcionário"}.`;
@@ -236,16 +292,47 @@ async function loadDashboard(){
   $("dashboardNotice").textContent="Indicadores consultados directamente na base de dados.";
  }catch(error){$("connectionStatus").textContent="Erro de consulta";$("dashboardNotice").textContent="Não foi possível carregar todos os indicadores. Verifique as permissões de leitura.";console.error(error);}
 }
-async function loadPatients(){
- const body=$("patientsTable");body.innerHTML='<tr><td colspan="3" class="empty">A carregar pacientes...</td></tr>';
+  async function loadPatients(){
+ const body=$("patientsTable");body.innerHTML='<tr><td colspan="5" class="empty">A carregar pacientes...</td></tr>';
  try{
-  const {data,error}=await db.from("patients").select("id,full_name,phone").order("full_name").limit(100);
+  const {data,error}=await db.from("patients").select("id,process_number,full_name,birth_date,sex,phone,phone_secondary,address,identification_number,emergency_contact,blood_group,active").order("full_name").limit(500);
   if(error)throw error;patientsCache=data||[];renderPatients(patientsCache);
- }catch(error){body.innerHTML='<tr><td colspan="3" class="empty">Não foi possível consultar pacientes.</td></tr>';console.error(error);}
+  const select=$("encounterPatient");if(select)select.innerHTML='<option value="">Seleccione um paciente</option>'+patientsCache.filter(p=>p.active).map(p=>`<option value="${p.id}">${escapeHTML(p.process_number)} — ${escapeHTML(p.full_name)}</option>`).join("");
+ }catch(error){body.innerHTML='<tr><td colspan="5" class="empty">Não foi possível consultar pacientes: '+escapeHTML(error.message)+'</td></tr>';console.error(error);}
 }
 function renderPatients(rows){
- const body=$("patientsTable");if(!rows.length){body.innerHTML='<tr><td colspan="3" class="empty">Não existem pacientes para apresentar.</td></tr>';return;}
- body.innerHTML=rows.map(p=>`<tr><td>${escapeHTML(p.full_name||"Sem nome")}</td><td>${escapeHTML(p.phone||"—")}</td><td>${escapeHTML(p.id||"—")}</td></tr>`).join("");
+ const body=$("patientsTable");if(!rows.length){body.innerHTML='<tr><td colspan="5" class="empty">Não existem pacientes para apresentar.</td></tr>';return;}
+ body.innerHTML=rows.map(p=>`<tr><td>${escapeHTML(p.process_number)}</td><td>${escapeHTML(p.full_name)}</td><td>${escapeHTML(p.phone||"—")}</td><td>${p.active?"Activo":"Inactivo"}</td><td><button class="table-action" data-patient-edit="${p.id}">Editar</button></td></tr>`).join("");
+ rows.forEach(p=>body.querySelector(`[data-patient-edit="${p.id}"]`)?.addEventListener("click",()=>editPatient(p)));
+}
+function resetPatientForm(){
+ $("patientForm").reset();$("patientId").value="";$("patientFormTitle").textContent="Cadastrar paciente";$("savePatientButton").textContent="Guardar paciente";$("cancelPatientEdit").classList.add("hidden");
+}
+function editPatient(p){
+ $("patientId").value=p.id;$("patientName").value=p.full_name;$("patientBirth").value=p.birth_date||"";$("patientSex").value=p.sex||"";
+ $("patientPhone").value=p.phone||"";$("patientPhone2").value=p.phone_secondary||"";$("patientAddress").value=p.address||"";
+ $("patientIdNumber").value=p.identification_number||"";$("patientBlood").value=p.blood_group||"";$("patientEmergency").value=p.emergency_contact||"";
+ $("patientFormTitle").textContent="Editar paciente · "+p.process_number;$("savePatientButton").textContent="Guardar alterações";$("cancelPatientEdit").classList.remove("hidden");$("patientForm").scrollIntoView({behavior:"smooth"});
+}
+async function savePatient(event){
+ event.preventDefault();const id=$("patientId").value;const user=(await db.auth.getUser()).data.user;
+ const payload={full_name:$("patientName").value.trim(),birth_date:$("patientBirth").value,sex:$("patientSex").value||null,
+ phone:$("patientPhone").value.trim(),phone_secondary:$("patientPhone2").value.trim()||null,address:$("patientAddress").value.trim()||null,
+ identification_number:$("patientIdNumber").value.trim()||null,blood_group:$("patientBlood").value||null,
+ emergency_contact:$("patientEmergency").value.trim()||null,updated_at:new Date().toISOString()};
+ if(!payload.full_name||!payload.birth_date||!payload.phone){showMessage("patientFormMessage","Nome, nascimento e Telefone 1 são obrigatórios.",true);return;}
+ try{
+  let result;
+  if(id)result=await db.from("patients").update(payload).eq("id",id);
+  else{
+   // Número único gerado no cliente; a chave UUID aleatória evita colisões práticas.
+   payload.process_number="EP-"+new Date().getFullYear()+"-"+crypto.randomUUID().slice(0,8).toUpperCase();
+   payload.active=true;payload.created_by=user.id;result=await db.from("patients").insert(payload);
+  }
+  if(result.error)throw result.error;
+  resetPatientForm();showMessage("patientFormMessage",id?"Paciente actualizado.":"Paciente cadastrado com sucesso.");
+  await loadPatients();await loadDashboard();
+ }catch(e){showMessage("patientFormMessage","Não foi possível guardar o paciente: "+e.message,true);console.error(e);}
 }
 function formatAOA(value){return Number(value).toLocaleString("pt-AO",{minimumFractionDigits:2,maximumFractionDigits:2})+" AOA";}
 function resetServiceForm(){
@@ -337,36 +424,75 @@ async function loadEmployees(){
   });
  }catch(error){body.innerHTML='<tr><td colspan="4" class="empty">Erro ao carregar funcionários.</td></tr>';showMessage("employeeMessage",error.message,true);console.error(error);}
 }
-const pageTitles={dashboard:"Visão geral","employee-home":"Meu painel",patients:"Pacientes",encounters:"Atendimentos",services:"Serviços e preços",employees:"Funcionários",payments:"Pagamentos",reports:"Relatórios",audit:"Auditoria"};
-async function navigate(page){
- if(!pageTitles[page])return;
- if(currentProfile?.role==="employee" && page!=="employee-home")return;
- if(currentProfile?.role==="admin" && page==="employee-home")return;
- document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));$("page-"+page).classList.remove("hidden");
- document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("topTitle").textContent=pageTitles[page];
- $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
- if(page==="patients")await loadPatients();if(page==="services")await loadServices();if(page==="employees")await loadEmployees();if(page==="dashboard")await loadDashboard();
-}
 
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
-$("loginForm").addEventListener("submit",signIn);$("logoutButton").addEventListener("click",signOut);
-$("refreshDashboard").addEventListener("click",loadDashboard);$("refreshPatients").addEventListener("click",loadPatients);
-$("serviceForm").addEventListener("submit",saveService);$("cancelServiceEdit").addEventListener("click",resetServiceForm);
-$("refreshServices").addEventListener("click",loadServices);$("refreshEmployees").addEventListener("click",loadEmployees);$("employeeForm").addEventListener("submit",createEmployee);
-$("patientSearch").addEventListener("input",e=>{const term=e.target.value.toLocaleLowerCase("pt");renderPatients(patientsCache.filter(p=>(p.full_name||"").toLocaleLowerCase("pt").includes(term)));});
-$("menuToggle").addEventListener("click",()=>{$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");});
-$("overlay").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");});
-async function restoreSession(){
- const {data,error}=await db.auth.getSession();if(error||!data.session){displayLogin();return;}
+let encounterCart=[];
+let servicesCache=[];
+async function loadEncounterOptions(){
+ const {data,error}=await db.from("services").select("id,name,price,active").eq("active",true).order("name");
+ if(error)throw error;servicesCache=data||[];
+ $("encounterService").innerHTML='<option value="">Seleccione um serviço</option>'+servicesCache.map(s=>`<option value="${s.id}">${escapeHTML(s.name)} — ${formatAOA(s.price)}</option>`).join("");
+ await loadPatients();
+}
+function renderEncounterCart(){
+ const body=$("encounterItemsTable");
+ if(!encounterCart.length){body.innerHTML='<tr><td colspan="5" class="empty">Nenhum serviço adicionado.</td></tr>';$("encounterTotal").textContent=formatAOA(0);return;}
+ body.innerHTML=encounterCart.map((x,i)=>`<tr><td>${escapeHTML(x.service_name)}</td><td>${x.quantity}</td><td>${formatAOA(x.unit_price)}</td><td>${formatAOA(x.line_total)}</td><td><button class="table-action" type="button" data-cart-remove="${i}">Retirar</button></td></tr>`).join("");
+ body.querySelectorAll("[data-cart-remove]").forEach(b=>b.addEventListener("click",()=>{encounterCart.splice(Number(b.dataset.cartRemove),1);renderEncounterCart();}));
+ $("encounterTotal").textContent=formatAOA(encounterCart.reduce((s,x)=>s+x.line_total,0));
+}
+function updateCustomerType(){
+ const walk=$("customerType").value==="walk_in";
+ $("registeredPatientField").classList.toggle("hidden",walk);$("walkNameField").classList.toggle("hidden",!walk);
+ $("encounterPatient").required=!walk;$("walkName").required=walk;
+}
+async function saveEncounter(event){
+ event.preventDefault();
+ if(!encounterCart.length){showMessage("encounterMessage","Adicione pelo menos um serviço.",true);return;}
+ const user=(await db.auth.getUser()).data.user;const walk=$("customerType").value==="walk_in";
+ const patient=patientsCache.find(p=>p.id===$("encounterPatient").value);
+ const phone=$("customerPhone").value.trim();if(!phone){showMessage("encounterMessage","Telefone 1 é obrigatório.",true);return;}
+ if(!walk&&!patient){showMessage("encounterMessage","Seleccione um paciente.",true);return;}
+ if(walk&&!$("walkName").value.trim()){showMessage("encounterMessage","Introduza o nome do cliente avulso.",true);return;}
+ const total=encounterCart.reduce((s,x)=>s+x.line_total,0);
+ const payload={patient_id:walk?null:patient.id,employee_id:user.id,status:"open",notes:$("encounterNotes").value.trim()||null,
+ subtotal:total,discount_amount:0,total_amount:total,attended_at:new Date().toISOString(),customer_type:walk?"walk_in":"registered",
+ customer_name:walk?$("walkName").value.trim():patient.full_name,customer_phone:phone,customer_phone_secondary:$("customerPhone2").value.trim()||null};
+ const btn=$("saveEncounterButton");btn.disabled=true;
  try{
-  const profile=await validateProfile(data.session.user);displayApp(profile,data.session.user.email);
-  if(profile.role==="admin"){await navigate("dashboard");await loadDashboard();}
-  else{await navigate("employee-home");}
- }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message,true);}
+  const {data:enc,error}=await db.from("encounters").insert(payload).select("id").single();if(error)throw error;
+  const rows=encounterCart.map(x=>({encounter_id:enc.id,service_id:x.service_id,service_name:x.service_name,unit_price:x.unit_price,quantity:x.quantity,line_total:x.line_total}));
+  const {error:itemError}=await db.from("encounter_items").insert(rows);if(itemError)throw itemError;
+  $("encounterForm").reset();encounterCart=[];renderEncounterCart();updateCustomerType();
+  showMessage("encounterMessage","Atendimento registado. Registe o pagamento na área de pagamentos quando aplicável.");
+  await loadEncounters();await loadDashboard();
+ }catch(e){showMessage("encounterMessage","Falha ao registar atendimento: "+e.message,true);console.error(e);}
+ finally{btn.disabled=false;}
 }
-
-restoreSession();
-</script>
-</body>
-</html>
+async function loadEncounters(){
+ const body=$("encountersTable");body.innerHTML='<tr><td colspan="5" class="empty">A carregar...</td></tr>';
+ try{
+  let q=db.from("encounters").select("id,customer_name,customer_type,total_amount,status,attended_at,employee_id").order("attended_at",{ascending:false}).limit(100);
+  if(currentProfile?.role==="employee"){const u=(await db.auth.getUser()).data.user;q=q.eq("employee_id",u.id);}
+  const {data,error}=await q;if(error)throw error;
+  body.innerHTML=!data?.length?'<tr><td colspan="5" class="empty">Ainda não existem atendimentos.</td></tr>':data.map(e=>`<tr><td>${new Date(e.attended_at).toLocaleString("pt-PT")}</td><td>${escapeHTML(e.customer_name||"Paciente registado")}</td><td>${e.customer_type==="walk_in"?"Avulso":"Com processo"}</td><td>${formatAOA(e.total_amount)}</td><td>${escapeHTML(e.status)}</td></tr>`).join("");
+ }catch(e){body.innerHTML=`<tr><td colspan="5" class="empty">Erro ao consultar: ${escapeHTML(e.message)}</td></tr>`;}
+}
+async function loadFinance(){
+ const user=(await db.auth.getUser()).data.user;
+ let q=db.from("payments").select("id,encounter_id,amount,payment_method,paid_at,received_by").order("paid_at",{ascending:false}).limit(300);
+ if(currentProfile?.role==="employee")q=q.eq("received_by",user.id);
+ const {data,error}=await q;if(error)throw error;
+ const rows=data||[];const sum=rows.reduce((a,p)=>a+Number(p.amount||0),0);
+ if(currentProfile?.role==="employee"){
+  $("myFinanceTotal").textContent=formatAOA(sum);$("myFinanceCount").textContent=String(rows.length);
+  $("myFinanceTable").innerHTML=rows.length?rows.map(p=>`<tr><td>${new Date(p.paid_at).toLocaleString("pt-PT")}</td><td>${formatAOA(p.amount)}</td><td>${escapeHTML(p.payment_method)}</td><td>${p.encounter_id.slice(0,8)}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">Sem pagamentos registados.</td></tr>';
+ }else{
+  $("paymentsTable").innerHTML=rows.length?rows.map(p=>`<tr><td>${new Date(p.paid_at).toLocaleString("pt-PT")}</td><td>${p.encounter_id.slice(0,8)}</td><td>${formatAOA(p.amount)}</td><td>${escapeHTML(p.payment_method)}</td><td>${p.received_by.slice(0,8)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sem pagamentos registados.</td></tr>';
+ }
+ return {sum,count:rows.length};
+}
+async function loadReports(){
+ const [patients,encounters,finance]=await Promise.all([countRows("patients"),countRows("encounters"),loadFinance()]);
+ $("reportPatients").textContent=patients;$("reportEncounters").textContent=encounters;$("reportPayments").textContent=formatAOA(finance.sum);
+      }
+  
