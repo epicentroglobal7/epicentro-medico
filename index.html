@@ -56,17 +56,19 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
   <div class="overlay" id="overlay"></div>
   <aside class="sidebar" id="sidebar">
     <div class="side-brand"><div class="side-logo">E</div><div><strong>EPICENTRO</strong><small>CENTRO MÉDICO</small></div></div>
-    <div class="nav-label">PRINCIPAL</div>
-    <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span> Visão geral</button>
-    <div class="nav-label">GESTÃO CLÍNICA</div>
-    <button class="nav-btn" data-page="patients"><span class="nav-icon">♙</span> Pacientes</button>
-    <button class="nav-btn" data-page="encounters"><span class="nav-icon">✚</span> Atendimentos</button>
-    <button class="nav-btn" data-page="services"><span class="nav-icon">▤</span> Serviços e preços</button>
-    <div class="nav-label">ADMINISTRAÇÃO</div>
-    <button class="nav-btn" data-page="employees"><span class="nav-icon">♧</span> Funcionários</button>
-    <button class="nav-btn" data-page="payments"><span class="nav-icon">◎</span> Pagamentos</button>
-    <button class="nav-btn" data-page="reports"><span class="nav-icon">▥</span> Relatórios</button>
-    <button class="nav-btn" data-page="audit"><span class="nav-icon">◷</span> Auditoria</button>
+    <div class="nav-label" id="adminNavLabel">PRINCIPAL</div>
+    <button class="nav-btn active" data-page="dashboard" data-admin-only><span class="nav-icon">▦</span> Visão geral</button>
+    <div class="nav-label hidden" data-employee-only>ÁREA DE TRABALHO</div>
+    <button class="nav-btn hidden" data-page="employee-home" data-employee-only><span class="nav-icon">⌂</span> Meu painel</button>
+    <div class="nav-label" data-admin-only>GESTÃO CLÍNICA</div>
+    <button class="nav-btn" data-page="patients" data-admin-only><span class="nav-icon">♙</span> Pacientes</button>
+    <button class="nav-btn" data-page="encounters" data-admin-only><span class="nav-icon">✚</span> Atendimentos</button>
+    <button class="nav-btn" data-page="services" data-admin-only><span class="nav-icon">▤</span> Serviços e preços</button>
+    <div class="nav-label" data-admin-only>ADMINISTRAÇÃO</div>
+    <button class="nav-btn" data-page="employees" data-admin-only><span class="nav-icon">♧</span> Funcionários</button>
+    <button class="nav-btn" data-page="payments" data-admin-only><span class="nav-icon">◎</span> Pagamentos</button>
+    <button class="nav-btn" data-page="reports" data-admin-only><span class="nav-icon">▥</span> Relatórios</button>
+    <button class="nav-btn" data-page="audit" data-admin-only><span class="nav-icon">◷</span> Auditoria</button>
     <div class="side-bottom"><div class="profile-mini"><strong id="sidebarName">Administrador</strong><span id="sidebarEmail"></span></div><button class="logout-btn" id="logoutButton">↪ Terminar sessão</button></div>
   </aside>
 
@@ -77,6 +79,17 @@ body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,s
     </header>
 
     <div class="content">
+      <section class="page hidden" id="page-employee-home">
+        <div class="page-heading"><div><h1 id="employeeWelcome">Bem-vindo ao EPICENTRO</h1><p>Este é o seu espaço de trabalho.</p></div></div>
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Perfil de acesso</span><span class="stat-icon">♙</span></div><div class="stat-value" style="font-size:20px">Funcionário</div><div class="stat-note">Conta operacional</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Acesso clínico</span><span class="stat-icon">✚</span></div><div class="stat-value" id="employeeClinicalAccess" style="font-size:20px">A verificar</div><div class="stat-note">Permissão atribuída pelo administrador</div></article>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Bem-vindo ao seu painel</h2><p id="employeePanelName">A sua conta está autenticada.</p></div><span class="status">Sessão activa</span></div>
+          <div class="section-note">O acesso de funcionário está activo. As áreas de atendimentos, registo de pacientes e faturação individual serão disponibilizadas depois de concluirmos e testarmos os respectivos processos e permissões. Os dados financeiros e a administração geral não estão disponíveis neste perfil.</div>
+        </div>
+      </section>
+
       <section class="page" id="page-dashboard">
         <div class="page-heading"><div><h1>Painel de controlo</h1><p>Resumo geral da actividade do centro médico.</p></div><button class="refresh-btn" id="refreshDashboard">↻ Actualizar dados</button></div>
         <div class="stats">
@@ -174,24 +187,38 @@ function displayLogin(){ $("loginSection").classList.remove("hidden");$("app").c
 function displayApp(profile,email){
  currentProfile=profile;$("loginSection").classList.add("hidden");$("app").classList.remove("hidden");
  $("sidebarName").textContent=profile.full_name||"Utilizador";$("sidebarEmail").textContent=email||"";
- $("currentDate").textContent=new Date().toLocaleDateString("pt-PT");$("topRole").textContent="ADMINISTRADOR";
+ $("currentDate").textContent=new Date().toLocaleDateString("pt-PT");
+ const isAdmin=profile.role==="admin";
+ $("topRole").textContent=isAdmin?"ADMINISTRADOR":"FUNCIONÁRIO";
+ document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.toggle("hidden",!isAdmin));
+ document.querySelectorAll("[data-employee-only]").forEach(el=>el.classList.toggle("hidden",isAdmin));
+ if(!isAdmin){
+   $("employeeWelcome").textContent=`Olá, ${profile.full_name||"funcionário"}!`;
+   $("employeePanelName").textContent=`Sessão iniciada como ${email||"funcionário"}.`;
+   $("employeeClinicalAccess").textContent=profile.can_access_clinical?"Autorizado":"Não autorizado";
+ }
 }
+
 async function validateProfile(user){
  const {data,error}=await db.from("profiles").select("id,full_name,role,active,can_access_clinical").eq("id",user.id).single();
  if(error||!data)throw new Error("Perfil não encontrado. Contacte o administrador.");
  if(!data.active)throw new Error("A sua conta está desactivada.");
- if(data.role!=="admin")throw new Error("Esta área está reservada ao administrador.");
+ if(!["admin","employee"].includes(data.role))throw new Error("Perfil de acesso inválido. Contacte o administrador.");
  return data;
 }
+
 async function signIn(event){
  event.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="A verificar...";showMessage("loginMessage","");
  try{
   const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value});
   if(error)throw new Error("Email ou palavra-passe incorrectos.");
-  const profile=await validateProfile(data.user);displayApp(profile,data.user.email);await loadDashboard();
+  const profile=await validateProfile(data.user);displayApp(profile,data.user.email);
+  if(profile.role==="admin"){await navigate("dashboard");await loadDashboard();}
+  else{await navigate("employee-home");}
  }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message||"Não foi possível entrar.",true);}
  finally{$("loginButton").disabled=false;$("loginButton").textContent="Entrar no sistema";}
 }
+
 async function signOut(){const {error}=await db.auth.signOut();if(error){alert("Não foi possível terminar a sessão.");return;}currentProfile=null;$("loginForm").reset();displayLogin();}
 async function countRows(table,filters=[]){
  let q=db.from(table).select("*",{count:"exact",head:true});for(const [col,val] of filters)q=q.eq(col,val);
@@ -310,13 +337,17 @@ async function loadEmployees(){
   });
  }catch(error){body.innerHTML='<tr><td colspan="4" class="empty">Erro ao carregar funcionários.</td></tr>';showMessage("employeeMessage",error.message,true);console.error(error);}
 }
-const pageTitles={dashboard:"Visão geral",patients:"Pacientes",encounters:"Atendimentos",services:"Serviços e preços",employees:"Funcionários",payments:"Pagamentos",reports:"Relatórios",audit:"Auditoria"};
+const pageTitles={dashboard:"Visão geral","employee-home":"Meu painel",patients:"Pacientes",encounters:"Atendimentos",services:"Serviços e preços",employees:"Funcionários",payments:"Pagamentos",reports:"Relatórios",audit:"Auditoria"};
 async function navigate(page){
- if(!pageTitles[page])return;document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));$("page-"+page).classList.remove("hidden");
+ if(!pageTitles[page])return;
+ if(currentProfile?.role==="employee" && page!=="employee-home")return;
+ if(currentProfile?.role==="admin" && page==="employee-home")return;
+ document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));$("page-"+page).classList.remove("hidden");
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("topTitle").textContent=pageTitles[page];
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
  if(page==="patients")await loadPatients();if(page==="services")await loadServices();if(page==="employees")await loadEmployees();if(page==="dashboard")await loadDashboard();
 }
+
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
 $("loginForm").addEventListener("submit",signIn);$("logoutButton").addEventListener("click",signOut);
@@ -328,9 +359,13 @@ $("menuToggle").addEventListener("click",()=>{$("sidebar").classList.toggle("ope
 $("overlay").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");});
 async function restoreSession(){
  const {data,error}=await db.auth.getSession();if(error||!data.session){displayLogin();return;}
- try{const profile=await validateProfile(data.session.user);displayApp(profile,data.session.user.email);await loadDashboard();}
- catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message,true);}
+ try{
+  const profile=await validateProfile(data.session.user);displayApp(profile,data.session.user.email);
+  if(profile.role==="admin"){await navigate("dashboard");await loadDashboard();}
+  else{await navigate("employee-home");}
+ }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message,true);}
 }
+
 restoreSession();
 </script>
 </body>
