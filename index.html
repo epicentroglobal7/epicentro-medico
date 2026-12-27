@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e94b16">
+  <title>EPICENTRO | Centro Médico</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #171313, #30201c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 35px 28px;
+      box-shadow: 0 15px 50px #0006;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .logo {
+      width: 68px;
+      height: 68px;
+      border: 5px solid #ed4b12;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: auto auto 12px;
+      color: #ed4b12;
+      font-size: 35px;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      color: #ed4b12;
+      font-size: 29px;
+      letter-spacing: 1px;
+    }
+
+    .brand h2 {
+      color: #191919;
+      font-size: 15px;
+      letter-spacing: 3px;
+    }
+
+    .brand p {
+      color: #777;
+      font-size: 13px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    h3 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 24px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 16px 0 7px;
+      color: #333;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      border-color: #ed4b12;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #f47716, #df3512);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 25px;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      color: #888;
+      font-size: 12px;
+      margin-top: 25px;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header class="brand">
+      <div class="logo">E</div>
+
+      <h1>EPICENTRO</h1>
+      <h2>CENTRO MÉDICO</h2>
+
+      <p>
+        Sistema Integrado de Gestão de Pacientes e Serviços
+      </p>
+    </header>
+
+    <h3>Acesso ao Sistema</h3>
+
+    <form id="loginForm">
+
+      <label for="perfil">Perfil de acesso</label>
+
+      <select id="perfil" required>
+        <option value="">Selecione o perfil</option>
+        <option value="admin">Administrador</option>
+        <option value="funcionario">Funcionário</option>
+      </select>
+
+      <label for="utilizador">Utilizador</label>
+
+      <input
+        id="utilizador"
+        type="text"
+        placeholder="Nome de utilizador"
+        required
+      >
+
+      <label for="senha">Palavra-passe</label>
+
+      <input
+        id="senha"
+        type="password"
+        placeholder="Introduza a palavra-passe"
+        required
+      >
+
+      <button type="submit">
+        Entrar no sistema
+      </button>
+
+    </form>
+
+    <p class="footer">
+      EPICENTRO CENTRO MÉDICO<br>
+      Gestão • Saúde • Confiança
+    </p>
+
+  </main>
+
+  <script>
+    document.getElementById("loginForm")
+      .addEventListener("submit", function(event) {
+        event.preventDefault();
+
+        alert(
+          "O sistema de autenticação será ligado ao Supabase na próxima etapa."
+        );
+      });
+  </script>
+
+</body>
+</html>
