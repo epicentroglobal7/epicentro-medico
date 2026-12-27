@@ -1,799 +1,301 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e94b16">
+<meta name="theme-color" content="#ed4b12">
 <title>EPICENTRO | Centro Médico</title>
-
 <style>
-:root {
-  --orange:#ed4b12;
-  --orange2:#f47716;
-  --dark:#191514;
-  --sidebar:#211c1a;
-  --bg:#f5f5f6;
-  --white:#fff;
-  --muted:#777;
-  --border:#ececee;
-  --red:#c9362b;
-}
-* {box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body {background:var(--bg);color:#252525;min-height:100vh}
-button,input {font:inherit}
-button {cursor:pointer}
-.hidden {display:none!important}
-
-/* LOGIN */
-#loginSection {
-  min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:20px;
-  background:linear-gradient(135deg,#171313,#30201c)
-}
-.login-card {
-  background:white;width:100%;max-width:420px;
-  padding:36px 28px;border-radius:22px;
-  box-shadow:0 15px 50px #0006
-}
-.brand {text-align:center;margin-bottom:30px}
-.logo {
-  width:66px;height:66px;border:5px solid var(--orange);
-  border-radius:50%;display:grid;place-items:center;
-  margin:0 auto 12px;color:var(--orange);
-  font-size:35px;font-weight:bold
-}
-.brand h1 {color:var(--orange);font-size:29px;letter-spacing:1px}
-.brand h2 {font-size:14px;letter-spacing:3px;margin-top:3px}
-.brand p {font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
-.login-card h3 {text-align:center;margin-bottom:20px}
-.field {margin-bottom:16px}
-.field label {display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
-.field input {
-  width:100%;padding:14px;border:1px solid #ddd;
-  border-radius:9px;outline:none
-}
-.field input:focus {border-color:var(--orange)}
-.primary-btn {
-  border:0;border-radius:9px;padding:14px;
-  background:linear-gradient(90deg,var(--orange2),#df3512);
-  color:white;font-weight:bold;width:100%
-}
-.primary-btn:disabled {opacity:.6}
-.message {font-size:13px;margin-top:14px;line-height:1.5}
-.error {color:#b42318}
-.login-footer {text-align:center;color:#888;font-size:12px;margin-top:25px}
-
-/* APP */
-#app {min-height:100vh}
-.sidebar {
-  width:255px;background:var(--sidebar);color:white;
-  position:fixed;inset:0 auto 0 0;padding:22px 15px;
-  display:flex;flex-direction:column;z-index:20;
-  transition:transform .25s
-}
-.side-brand {display:flex;align-items:center;gap:11px;padding:5px 8px 25px}
-.side-logo {
-  width:43px;height:43px;border:3px solid var(--orange);
-  color:var(--orange);border-radius:50%;display:grid;
-  place-items:center;font-weight:bold;font-size:24px
-}
-.side-brand strong {font-size:19px;color:#ff6a2b;letter-spacing:1px}
-.side-brand small {display:block;font-size:10px;letter-spacing:2px;color:#ddd}
-.nav-label {font-size:10px;color:#a69c98;letter-spacing:1.5px;padding:12px 10px 8px}
-.nav-btn {
-  width:100%;display:flex;align-items:center;gap:12px;
-  padding:12px 13px;border:0;border-radius:8px;
-  background:transparent;color:#ddd;text-align:left;
-  font-size:13px;margin:2px 0
-}
-.nav-btn:hover,.nav-btn.active {background:#3b2a24;color:white}
-.nav-btn.active {border-left:3px solid var(--orange)}
-.nav-icon {width:19px;text-align:center;font-size:16px}
-.side-bottom {margin-top:auto;border-top:1px solid #49403c;padding-top:15px}
-.profile-mini {padding:10px;font-size:12px;color:#ddd;overflow-wrap:anywhere}
-.profile-mini strong {display:block;color:white;margin-bottom:4px}
-.logout-btn {
-  width:100%;padding:11px;border:1px solid #67534b;
-  border-radius:8px;background:transparent;color:#fff
-}
-.main {margin-left:255px;min-height:100vh}
-.topbar {
-  height:70px;background:white;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 28px;position:sticky;top:0;z-index:10
-}
-.top-title {font-size:18px;font-weight:bold}
-.top-subtitle {font-size:11px;color:var(--muted);margin-top:4px}
-.top-right {display:flex;align-items:center;gap:12px;font-size:12px;color:#666}
-.admin-pill {background:#fff0e9;color:#d94312;padding:8px 12px;border-radius:20px;font-weight:bold}
-.menu-toggle {display:none;border:0;background:none;font-size:24px}
-.content {padding:28px;max-width:1500px;margin:auto}
-.page-heading {display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;gap:12px;flex-wrap:wrap}
-.page-heading h1 {font-size:24px}
-.page-heading p {font-size:13px;color:var(--muted);margin-top:6px}
-.date-label {font-size:12px;color:var(--muted)}
-.stats {
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:17px;margin-bottom:25px
-}
-.stat-card {
-  background:white;border:1px solid var(--border);
-  border-radius:12px;padding:19px;min-width:0
-}
-.stat-top {display:flex;justify-content:space-between;align-items:center}
-.stat-icon {
-  width:38px;height:38px;border-radius:10px;
-  background:#fff0e9;color:var(--orange);
-  display:grid;place-items:center;font-size:19px
-}
-.stat-label {font-size:12px;color:var(--muted);margin-top:15px}
-.stat-value {font-size:26px;font-weight:bold;margin-top:7px;overflow-wrap:anywhere}
-.stat-note {font-size:11px;color:#888;margin-top:6px}
-.panel {
-  background:white;border:1px solid var(--border);
-  border-radius:12px;padding:20px;margin-bottom:20px
-}
-.panel-header {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
-.panel-header h2 {font-size:16px}
-.panel-header p {font-size:12px;color:var(--muted);margin-top:4px}
-.status {font-size:11px;padding:6px 9px;border-radius:20px;background:#f1f1f1;color:#555}
-.quick-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.quick-card {
-  text-align:left;padding:17px;border:1px solid var(--border);
-  border-radius:10px;background:#fff;min-height:105px
-}
-.quick-card:hover {border-color:var(--orange);background:#fffaf7}
-.quick-card span {font-size:22px;color:var(--orange)}
-.quick-card strong {display:block;font-size:13px;margin-top:12px}
-.quick-card small {display:block;color:var(--muted);font-size:11px;margin-top:5px}
-.table-wrap {overflow-x:auto}
-table {width:100%;border-collapse:collapse;font-size:12px}
-th,td {padding:13px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
-th {color:#777;font-weight:600;background:#fafafa}
-.empty {padding:25px;text-align:center;color:#888;font-size:13px}
-.section-note {
-  background:#fff9f5;border:1px solid #f6dfd3;
-  color:#77513f;border-radius:10px;padding:14px;
-  font-size:13px;line-height:1.6;margin-bottom:18px
-}
-.search-input {
-  padding:11px 13px;border:1px solid #ddd;
-  border-radius:8px;width:100%;max-width:320px
-}
-.action-row {display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.refresh-btn {
-  padding:10px 13px;border:1px solid #ddd;
-  background:white;border-radius:8px;font-size:12px
-}
-.footer {text-align:center;color:#999;font-size:11px;padding:20px}
-.overlay {display:none}
-
-@media(max-width:1000px) {
-  .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:700px) {
-  .sidebar {transform:translateX(-100%)}
-  .sidebar.open {transform:translateX(0)}
-  .main {margin-left:0}
-  .menu-toggle {display:block}
-  .topbar {padding:0 15px;height:64px}
-  .content {padding:19px 14px}
-  .stats {gap:10px}
-  .stat-card {padding:14px}
-  .stat-value {font-size:22px}
-  .quick-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .overlay.show {
-    display:block;position:fixed;inset:0;
-    background:#0007;z-index:15
-  }
-  .top-right .admin-pill {display:none}
-}
+:root{--orange:#ed4b12;--orange2:#f47716;--dark:#191514;--sidebar:#211c1a;--bg:#f5f5f6;--white:#fff;--muted:#777;--border:#ececee;--red:#b42318}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+#loginSection{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#171313,#30201c)}
+.login-card{background:#fff;width:100%;max-width:420px;padding:36px 28px;border-radius:22px;box-shadow:0 15px 50px #0006}
+.brand{text-align:center;margin-bottom:30px}.logo{width:66px;height:66px;border:5px solid var(--orange);border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;color:var(--orange);font-size:35px;font-weight:bold}
+.brand h1{color:var(--orange);font-size:29px;letter-spacing:1px}.brand h2{font-size:14px;letter-spacing:3px;margin-top:3px}.brand p{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.login-card h3{text-align:center;margin-bottom:20px}.field{margin-bottom:15px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;outline:none;background:white}.field textarea{min-height:75px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange)}
+.primary-btn{border:0;border-radius:9px;padding:13px 16px;background:linear-gradient(90deg,var(--orange2),#df3512);color:white;font-weight:bold}.primary-btn:disabled{opacity:.6;cursor:wait}.primary-btn.full{width:100%}
+.message{font-size:13px;margin-top:12px;line-height:1.5}.error{color:var(--red)}.success{color:#18794e}.login-footer{text-align:center;color:#888;font-size:12px;margin-top:25px}
+#app{min-height:100vh}.sidebar{width:255px;background:var(--sidebar);color:white;position:fixed;inset:0 auto 0 0;padding:22px 15px;display:flex;flex-direction:column;z-index:20;transition:transform .25s;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 25px}.side-logo{width:43px;height:43px;border:3px solid var(--orange);color:var(--orange);border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:24px}
+.side-brand strong{font-size:19px;color:#ff6a2b;letter-spacing:1px}.side-brand small{display:block;font-size:10px;letter-spacing:2px;color:#ddd}
+.nav-label{font-size:10px;color:#a69c98;letter-spacing:1.5px;padding:12px 10px 8px}.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border:0;border-radius:8px;background:transparent;color:#ddd;text-align:left;font-size:13px;margin:2px 0}
+.nav-btn:hover,.nav-btn.active{background:#3b2a24;color:white}.nav-btn.active{border-left:3px solid var(--orange)}.nav-icon{width:19px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto;border-top:1px solid #49403c;padding-top:15px}.profile-mini{padding:10px;font-size:12px;color:#ddd;overflow-wrap:anywhere}.profile-mini strong{display:block;color:white;margin-bottom:4px}.logout-btn{width:100%;padding:11px;border:1px solid #67534b;border-radius:8px;background:transparent;color:#fff}
+.main{margin-left:255px;min-height:100vh}.topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10}
+.top-title{font-size:18px;font-weight:bold}.top-subtitle{font-size:11px;color:var(--muted);margin-top:4px}.top-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#666}.admin-pill{background:#fff0e9;color:#d94312;padding:8px 12px;border-radius:20px;font-weight:bold}.menu-toggle{display:none;border:0;background:none;font-size:24px}
+.content{padding:28px;max-width:1500px;margin:auto}.page-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;gap:12px;flex-wrap:wrap}.page-heading h1{font-size:24px}.page-heading p{font-size:13px;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-bottom:25px}.stat-card{background:white;border:1px solid var(--border);border-radius:12px;padding:19px;min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:38px;height:38px;border-radius:10px;background:#fff0e9;color:var(--orange);display:grid;place-items:center;font-size:19px}.stat-label{font-size:12px;color:var(--muted);margin-top:15px}.stat-value{font-size:26px;font-weight:bold;margin-top:7px;overflow-wrap:anywhere}.stat-note{font-size:11px;color:#888;margin-top:6px}
+.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px;flex-wrap:wrap}.panel-header h2{font-size:16px}.panel-header p{font-size:12px;color:var(--muted);margin-top:4px}.status{font-size:11px;padding:6px 9px;border-radius:20px;background:#f1f1f1;color:#555}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.quick-card{text-align:left;padding:17px;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:105px}.quick-card:hover{border-color:var(--orange);background:#fffaf7}.quick-card span{font-size:22px;color:var(--orange)}.quick-card strong{display:block;font-size:13px;margin-top:12px}.quick-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}th{color:#777;font-weight:600;background:#fafafa;white-space:nowrap}
+.empty{padding:25px;text-align:center;color:#888;font-size:13px}.section-note{background:#fff9f5;border:1px solid #f6dfd3;color:#77513f;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;margin-bottom:18px}
+.search-input{padding:11px 13px;border:1px solid #ddd;border-radius:8px;width:100%;max-width:320px}.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.refresh-btn{padding:9px 12px;border:1px solid #ddd;background:white;border-radius:8px;font-size:12px}.refresh-btn:hover{border-color:var(--orange);color:var(--orange)}
+.table-action{padding:7px 9px;border:1px solid #ddd;background:white;border-radius:7px;font-size:11px;margin:2px}.table-action:hover{border-color:var(--orange);color:var(--orange)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .wide{grid-column:1/-1}.inline-check{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 15px}.inline-check input{width:16px;height:16px;accent-color:var(--orange)}
+.footer{text-align:center;color:#999;font-size:11px;padding:20px}.overlay{display:none}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-toggle{display:block}.topbar{padding:0 15px;height:64px}.content{padding:19px 14px}.stats{gap:10px}.stat-card{padding:14px}.stat-value{font-size:22px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overlay.show{display:block;position:fixed;inset:0;background:#0007;z-index:15}.top-right .admin-pill{display:none}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
 </style>
 </head>
-
 <body>
-
-<!-- LOGIN -->
 <section id="loginSection">
   <div class="login-card">
-    <header class="brand">
-      <div class="logo">E</div>
-      <h1>EPICENTRO</h1>
-      <h2>CENTRO MÉDICO</h2>
-      <p>Sistema Integrado de Gestão de Pacientes e Serviços</p>
-    </header>
-
+    <header class="brand"><div class="logo">E</div><h1>EPICENTRO</h1><h2>CENTRO MÉDICO</h2><p>Sistema Integrado de Gestão de Pacientes e Serviços</p></header>
     <h3>Acesso ao Sistema</h3>
-
     <form id="loginForm">
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="username"
-          placeholder="Introduza o seu email" required>
-      </div>
-      <div class="field">
-        <label for="senha">Palavra-passe</label>
-        <input id="senha" type="password" autocomplete="current-password"
-          placeholder="Introduza a palavra-passe" required>
-      </div>
-      <button class="primary-btn" id="loginButton" type="submit">
-        Entrar no sistema
-      </button>
-      <div id="loginMessage" class="message" role="status"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Introduza o seu email" required></div>
+      <div class="field"><label for="senha">Palavra-passe</label><input id="senha" type="password" autocomplete="current-password" placeholder="Introduza a palavra-passe" required></div>
+      <button class="primary-btn full" id="loginButton" type="submit">Entrar no sistema</button><div id="loginMessage" class="message" role="status"></div>
     </form>
-
     <p class="login-footer">EPICENTRO CENTRO MÉDICO<br>Gestão • Saúde • Confiança</p>
   </div>
 </section>
 
-<!-- APLICAÇÃO -->
 <div id="app" class="hidden">
-
   <div class="overlay" id="overlay"></div>
-
   <aside class="sidebar" id="sidebar">
-    <div class="side-brand">
-      <div class="side-logo">E</div>
-      <div><strong>EPICENTRO</strong><small>CENTRO MÉDICO</small></div>
-    </div>
-
+    <div class="side-brand"><div class="side-logo">E</div><div><strong>EPICENTRO</strong><small>CENTRO MÉDICO</small></div></div>
     <div class="nav-label">PRINCIPAL</div>
-    <button class="nav-btn active" data-page="dashboard">
-      <span class="nav-icon">▦</span> Visão geral
-    </button>
-
+    <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span> Visão geral</button>
     <div class="nav-label">GESTÃO CLÍNICA</div>
-    <button class="nav-btn" data-page="patients">
-      <span class="nav-icon">♙</span> Pacientes
-    </button>
-    <button class="nav-btn" data-page="encounters">
-      <span class="nav-icon">✚</span> Atendimentos
-    </button>
-    <button class="nav-btn" data-page="services">
-      <span class="nav-icon">▤</span> Serviços e preços
-    </button>
-
+    <button class="nav-btn" data-page="patients"><span class="nav-icon">♙</span> Pacientes</button>
+    <button class="nav-btn" data-page="encounters"><span class="nav-icon">✚</span> Atendimentos</button>
+    <button class="nav-btn" data-page="services"><span class="nav-icon">▤</span> Serviços e preços</button>
     <div class="nav-label">ADMINISTRAÇÃO</div>
-    <button class="nav-btn" data-page="employees">
-      <span class="nav-icon">♧</span> Funcionários
-    </button>
-    <button class="nav-btn" data-page="payments">
-      <span class="nav-icon">◎</span> Pagamentos
-    </button>
-    <button class="nav-btn" data-page="reports">
-      <span class="nav-icon">▥</span> Relatórios
-    </button>
-    <button class="nav-btn" data-page="audit">
-      <span class="nav-icon">◷</span> Auditoria
-    </button>
-
-    <div class="side-bottom">
-      <div class="profile-mini">
-        <strong id="sidebarName">Administrador</strong>
-        <span id="sidebarEmail"></span>
-      </div>
-      <button class="logout-btn" id="logoutButton">↪ Terminar sessão</button>
-    </div>
+    <button class="nav-btn" data-page="employees"><span class="nav-icon">♧</span> Funcionários</button>
+    <button class="nav-btn" data-page="payments"><span class="nav-icon">◎</span> Pagamentos</button>
+    <button class="nav-btn" data-page="reports"><span class="nav-icon">▥</span> Relatórios</button>
+    <button class="nav-btn" data-page="audit"><span class="nav-icon">◷</span> Auditoria</button>
+    <div class="side-bottom"><div class="profile-mini"><strong id="sidebarName">Administrador</strong><span id="sidebarEmail"></span></div><button class="logout-btn" id="logoutButton">↪ Terminar sessão</button></div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div style="display:flex;align-items:center;gap:13px">
-        <button class="menu-toggle" id="menuToggle">☰</button>
-        <div>
-          <div class="top-title" id="topTitle">Visão geral</div>
-          <div class="top-subtitle">Sistema Integrado de Gestão de Pacientes e Serviços</div>
-        </div>
-      </div>
-      <div class="top-right">
-        <span id="currentDate"></span>
-        <span class="admin-pill" id="topRole">ADMINISTRADOR</span>
-      </div>
+      <div style="display:flex;align-items:center;gap:13px"><button class="menu-toggle" id="menuToggle">☰</button><div><div class="top-title" id="topTitle">Visão geral</div><div class="top-subtitle">Sistema Integrado de Gestão de Pacientes e Serviços</div></div></div>
+      <div class="top-right"><span id="currentDate"></span><span class="admin-pill" id="topRole">ADMINISTRADOR</span></div>
     </header>
 
     <div class="content">
-
-      <!-- DASHBOARD -->
       <section class="page" id="page-dashboard">
-        <div class="page-heading">
-          <div>
-            <h1>Painel de controlo</h1>
-            <p>Resumo geral da actividade do centro médico.</p>
-          </div>
-          <button class="refresh-btn" id="refreshDashboard">↻ Actualizar dados</button>
-        </div>
-
+        <div class="page-heading"><div><h1>Painel de controlo</h1><p>Resumo geral da actividade do centro médico.</p></div><button class="refresh-btn" id="refreshDashboard">↻ Actualizar dados</button></div>
         <div class="stats">
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-label">Total de pacientes</span><span class="stat-icon">♙</span></div>
-            <div class="stat-value" id="countPatients">—</div>
-            <div class="stat-note">Registos existentes</div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-label">Atendimentos</span><span class="stat-icon">✚</span></div>
-            <div class="stat-value" id="countEncounters">—</div>
-            <div class="stat-note">Registos existentes</div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-label">Serviços cadastrados</span><span class="stat-icon">▤</span></div>
-            <div class="stat-value" id="countServices">—</div>
-            <div class="stat-note">Catálogo de serviços</div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-label">Funcionários</span><span class="stat-icon">♧</span></div>
-            <div class="stat-value" id="countEmployees">—</div>
-            <div class="stat-note">Perfis activos</div>
-          </article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Total de pacientes</span><span class="stat-icon">♙</span></div><div class="stat-value" id="countPatients">—</div><div class="stat-note">Registos existentes</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Atendimentos</span><span class="stat-icon">✚</span></div><div class="stat-value" id="countEncounters">—</div><div class="stat-note">Registos existentes</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Serviços cadastrados</span><span class="stat-icon">▤</span></div><div class="stat-value" id="countServices">—</div><div class="stat-note">Catálogo de serviços</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Funcionários</span><span class="stat-icon">♧</span></div><div class="stat-value" id="countEmployees">—</div><div class="stat-note">Perfis activos</div></article>
         </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <div><h2>Acesso rápido</h2><p>Áreas principais de gestão.</p></div>
-            <span class="status">Administrador</span>
-          </div>
-          <div class="quick-grid">
-            <button class="quick-card" data-go="patients">
-              <span>♙</span><strong>Pacientes</strong><small>Consultar registos</small>
-            </button>
-            <button class="quick-card" data-go="encounters">
-              <span>✚</span><strong>Atendimentos</strong><small>Consultar actividade</small>
-            </button>
-            <button class="quick-card" data-go="employees">
-              <span>♧</span><strong>Funcionários</strong><small>Consultar perfis</small>
-            </button>
-            <button class="quick-card" data-go="services">
-              <span>▤</span><strong>Serviços</strong><small>Consultar catálogo</small>
-            </button>
-            <button class="quick-card" data-go="payments">
-              <span>◎</span><strong>Pagamentos</strong><small>Área financeira</small>
-            </button>
-            <button class="quick-card" data-go="reports">
-              <span>▥</span><strong>Relatórios</strong><small>Indicadores e resultados</small>
-            </button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <div><h2>Estado da ligação</h2><p>Comunicação com a base de dados.</p></div>
-            <span class="status" id="connectionStatus">A verificar...</span>
-          </div>
-          <div id="dashboardNotice" class="empty">A carregar informações...</div>
-        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Acesso rápido</h2><p>Áreas principais de gestão.</p></div><span class="status">Administrador</span></div><div class="quick-grid">
+          <button class="quick-card" data-go="patients"><span>♙</span><strong>Pacientes</strong><small>Consultar registos</small></button>
+          <button class="quick-card" data-go="encounters"><span>✚</span><strong>Atendimentos</strong><small>Consultar actividade</small></button>
+          <button class="quick-card" data-go="employees"><span>♧</span><strong>Funcionários</strong><small>Gerir perfis</small></button>
+          <button class="quick-card" data-go="services"><span>▤</span><strong>Serviços</strong><small>Gerir catálogo e preços</small></button>
+          <button class="quick-card" data-go="payments"><span>◎</span><strong>Pagamentos</strong><small>Área financeira</small></button>
+          <button class="quick-card" data-go="reports"><span>▥</span><strong>Relatórios</strong><small>Indicadores e resultados</small></button>
+        </div></div>
+        <div class="panel"><div class="panel-header"><div><h2>Estado da ligação</h2><p>Comunicação com a base de dados.</p></div><span class="status" id="connectionStatus">A verificar...</span></div><div id="dashboardNotice" class="empty">A carregar informações...</div></div>
       </section>
 
-      <!-- PACIENTES -->
       <section class="page hidden" id="page-patients">
-        <div class="page-heading">
-          <div><h1>Pacientes</h1><p>Consulta dos registos de pacientes.</p></div>
-        </div>
-        <div class="section-note">
-          Esta primeira versão permite consultar os registos existentes.
-          O formulário de cadastro e edição será ligado após validarmos
-          os campos e as regras de acesso.
-        </div>
-        <div class="panel">
-          <div class="action-row">
-            <input class="search-input" id="patientSearch" placeholder="Pesquisar paciente pelo nome...">
-            <button class="refresh-btn" id="refreshPatients">↻ Actualizar</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Paciente</th><th>Telefone</th><th>Processo</th></tr></thead>
-              <tbody id="patientsTable"><tr><td colspan="3" class="empty">A carregar...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
+        <div class="page-heading"><div><h1>Pacientes</h1><p>Consulta dos registos de pacientes.</p></div></div>
+        <div class="section-note">O cadastro e a edição de processos clínicos serão activados numa etapa própria, com validação dos dados e das permissões.</div>
+        <div class="panel"><div class="action-row"><input class="search-input" id="patientSearch" placeholder="Pesquisar paciente pelo nome..."><button class="refresh-btn" id="refreshPatients">↻ Actualizar</button></div><div class="table-wrap"><table><thead><tr><th>Paciente</th><th>Telefone</th><th>Identificador</th></tr></thead><tbody id="patientsTable"><tr><td colspan="3" class="empty">A carregar...</td></tr></tbody></table></div></div>
       </section>
 
-      <!-- ATENDIMENTOS -->
       <section class="page hidden" id="page-encounters">
         <div class="page-heading"><div><h1>Atendimentos</h1><p>Controlo dos atendimentos registados.</p></div></div>
-        <div class="section-note">
-          A estrutura já contempla pacientes permanentes e atendimentos avulsos.
-          O formulário de atendimento será activado após validarmos os campos
-          financeiros, o funcionário responsável e as regras de encerramento.
-        </div>
-        <div class="panel">
-          <div class="panel-header"><h2>Resumo</h2><span class="status">Base de dados</span></div>
-          <div class="stat-value" id="encountersPageCount">—</div>
-          <div class="stat-note">Atendimentos registados</div>
-        </div>
+        <div class="section-note">O sistema contempla pacientes permanentes e atendimentos avulsos. O formulário será activado depois de validar os campos clínicos, financeiros e as regras de encerramento.</div>
+        <div class="panel"><div class="panel-header"><h2>Resumo</h2><span class="status">Base de dados</span></div><div class="stat-value" id="encountersPageCount">—</div><div class="stat-note">Atendimentos registados</div></div>
       </section>
 
-      <!-- SERVIÇOS -->
       <section class="page hidden" id="page-services">
-        <div class="page-heading"><div><h1>Serviços e preços</h1><p>Catálogo de serviços do centro médico.</p></div></div>
-        <div class="section-note">
-          O administrador será responsável por criar, alterar preços e
-          desactivar serviços. Os funcionários não poderão alterar preços.
-        </div>
+        <div class="page-heading"><div><h1>Serviços e preços</h1><p>Gerir o catálogo de serviços do centro médico.</p></div></div>
         <div class="panel">
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Estado</th></tr></thead>
-              <tbody id="servicesTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody>
-            </table>
-          </div>
+          <div class="panel-header"><div><h2 id="serviceFormTitle">Cadastrar novo serviço</h2><p>Preencha os dados e guarde o serviço.</p></div></div>
+          <form id="serviceForm">
+            <input type="hidden" id="serviceId">
+            <div class="form-grid">
+              <div class="field"><label for="serviceName">Nome do serviço *</label><input id="serviceName" required maxlength="150" placeholder="Ex.: Consulta de clínica geral"></div>
+              <div class="field"><label for="serviceCategory">Categoria</label><input id="serviceCategory" maxlength="100" placeholder="Ex.: Consultas, exames"></div>
+              <div class="field wide"><label for="serviceDescription">Descrição</label><textarea id="serviceDescription" maxlength="500" placeholder="Descrição breve do serviço"></textarea></div>
+              <div class="field"><label for="servicePrice">Preço (AOA) *</label><input id="servicePrice" type="number" min="0.01" step="0.01" required placeholder="Ex.: 5000"></div>
+            </div>
+            <div class="action-row"><button class="primary-btn" type="submit" id="saveServiceButton">Guardar serviço</button><button class="refresh-btn hidden" type="button" id="cancelServiceEdit">Cancelar edição</button></div>
+            <div id="serviceMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Catálogo de serviços</h2><p>Serviços e preços registados.</p></div><button class="refresh-btn" id="refreshServices">↻ Actualizar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Estado</th><th>Acções</th></tr></thead><tbody id="servicesTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div>
         </div>
       </section>
 
-      <!-- FUNCIONÁRIOS -->
       <section class="page hidden" id="page-employees">
-        <div class="page-heading"><div><h1>Funcionários</h1><p>Perfis e permissões de acesso.</p></div></div>
-        <div class="section-note">
-          A gestão de contas e a atribuição de permissões serão implementadas
-          com operações administrativas seguras. Não se deve criar contas
-          administrativas directamente pelo navegador.
-        </div>
-        <div class="panel">
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Nome</th><th>Perfil</th><th>Estado</th><th>Acesso clínico</th></tr></thead>
-              <tbody id="employeesTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody>
-            </table>
-          </div>
+        <div class="page-heading"><div><h1>Funcionários</h1><p>Consultar contas e gerir permissões de acesso.</p></div><button class="refresh-btn" id="refreshEmployees">↻ Actualizar</button></div>
+        <div class="section-note">Aqui pode activar/desactivar funcionários e atribuir acesso clínico. A criação de contas de autenticação será feita através de uma função administrativa protegida; não será exposta no navegador.</div>
+        <div class="panel"><div class="panel-header"><div><h2>Funcionários cadastrados</h2><p>Contas existentes no sistema.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Estado</th><th>Acesso clínico</th><th>Acções</th></tr></thead><tbody id="employeesTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody></table></div>
+          <div id="employeeMessage" class="message" role="status"></div>
         </div>
       </section>
 
-      <!-- PAGAMENTOS -->
-      <section class="page hidden" id="page-payments">
-        <div class="page-heading"><div><h1>Pagamentos</h1><p>Área de controlo financeiro.</p></div></div>
-        <div class="section-note">
-          Os pagamentos serão consultados e registados com controlo por
-          funcionário, método de pagamento e atendimento. Não estão disponíveis
-          operações financeiras nesta primeira versão.
-        </div>
-        <div class="panel"><div class="empty">Módulo financeiro em preparação.</div></div>
-      </section>
-
-      <!-- RELATÓRIOS -->
-      <section class="page hidden" id="page-reports">
-        <div class="page-heading"><div><h1>Relatórios</h1><p>Indicadores gerais e produtividade.</p></div></div>
-        <div class="section-note">
-          Os relatórios serão calculados a partir dos atendimentos e pagamentos
-          confirmados. Não apresentaremos valores estimados como se fossem receitas reais.
-        </div>
-        <div class="panel"><div class="empty">Relatórios financeiros em preparação.</div></div>
-      </section>
-
-      <!-- AUDITORIA -->
-      <section class="page hidden" id="page-audit">
-        <div class="page-heading"><div><h1>Auditoria</h1><p>Registo e rastreabilidade das operações.</p></div></div>
-        <div class="section-note">
-          A auditoria automática precisa de ser configurada na base de dados
-          antes de apresentar estes registos como completos.
-        </div>
-        <div class="panel"><div class="empty">Módulo de auditoria em preparação.</div></div>
-      </section>
-
+      <section class="page hidden" id="page-payments"><div class="page-heading"><div><h1>Pagamentos</h1><p>Área de controlo financeiro.</p></div></div><div class="section-note">Os pagamentos serão ligados aos atendimentos, com controlo por funcionário, método de pagamento e recibo. Não estão disponíveis operações financeiras nesta versão.</div><div class="panel"><div class="empty">Módulo financeiro em preparação.</div></div></section>
+      <section class="page hidden" id="page-reports"><div class="page-heading"><div><h1>Relatórios</h1><p>Indicadores gerais e produtividade.</p></div></div><div class="section-note">Os relatórios serão calculados a partir dos atendimentos e pagamentos confirmados. Não apresentaremos valores estimados como receitas reais.</div><div class="panel"><div class="empty">Relatórios em preparação.</div></div></section>
+      <section class="page hidden" id="page-audit"><div class="page-heading"><div><h1>Auditoria</h1><p>Registo e rastreabilidade das operações.</p></div></div><div class="section-note">A auditoria automática precisa de ser configurada na base de dados antes de apresentar estes registos como completos.</div><div class="panel"><div class="empty">Módulo de auditoria em preparação.</div></div></section>
     </div>
-
     <footer class="footer">EPICENTRO CENTRO MÉDICO · Gestão • Saúde • Confiança</footer>
   </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://pzeonudyqktbejuemwuv.supabase.co";
-const SUPABASE_KEY = "sb_publishable_h9HOAG4TKtDNz5qPA3LRKg_lWJtn716";
+"use strict";
+const SUPABASE_URL="https://pzeonudyqktbejuemwuv.supabase.co";
+const SUPABASE_KEY="sb_publishable_h9HOAG4TKtDNz5qPA3LRKg_lWJtn716";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentProfile=null,patientsCache=[];
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const $ = id => document.getElementById(id);
-let currentProfile = null;
-let patientsCache = [];
-
-function showLoginMessage(message, error = true) {
-  $("loginMessage").textContent = message;
-  $("loginMessage").className = "message " + (error ? "error" : "");
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showMessage(id,message,isError=false){const el=$(id);el.textContent=message;el.className="message "+(isError?"error":"success");}
+function displayLogin(){ $("loginSection").classList.remove("hidden");$("app").classList.add("hidden"); }
+function displayApp(profile,email){
+ currentProfile=profile;$("loginSection").classList.add("hidden");$("app").classList.remove("hidden");
+ $("sidebarName").textContent=profile.full_name||"Utilizador";$("sidebarEmail").textContent=email||"";
+ $("currentDate").textContent=new Date().toLocaleDateString("pt-PT");$("topRole").textContent="ADMINISTRADOR";
 }
-
-function displayLogin() {
-  $("loginSection").classList.remove("hidden");
-  $("app").classList.add("hidden");
+async function validateProfile(user){
+ const {data,error}=await db.from("profiles").select("id,full_name,role,active,can_access_clinical").eq("id",user.id).single();
+ if(error||!data)throw new Error("Perfil não encontrado. Contacte o administrador.");
+ if(!data.active)throw new Error("A sua conta está desactivada.");
+ if(data.role!=="admin")throw new Error("Esta área está reservada ao administrador.");
+ return data;
 }
-
-function displayApp(profile, email) {
-  currentProfile = profile;
-  $("loginSection").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  $("sidebarName").textContent = profile.full_name || "Utilizador";
-  $("sidebarEmail").textContent = email || "";
-  $("currentDate").textContent = new Date().toLocaleDateString("pt-PT");
-  $("topRole").textContent = profile.role === "admin" ? "ADMINISTRADOR" : "FUNCIONÁRIO";
+async function signIn(event){
+ event.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="A verificar...";showMessage("loginMessage","");
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value});
+  if(error)throw new Error("Email ou palavra-passe incorrectos.");
+  const profile=await validateProfile(data.user);displayApp(profile,data.user.email);await loadDashboard();
+ }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message||"Não foi possível entrar.",true);}
+ finally{$("loginButton").disabled=false;$("loginButton").textContent="Entrar no sistema";}
 }
-
-async function validateProfile(user) {
-  const { data, error } = await db
-    .from("profiles")
-    .select("id,full_name,role,active,can_access_clinical")
-    .eq("id", user.id)
-    .single();
-
-  if (error || !data) {
-    throw new Error("Perfil não encontrado. Contacte o administrador.");
-  }
-  if (!data.active) {
-    throw new Error("A sua conta está desactivada.");
-  }
-  if (!["admin", "employee"].includes(data.role)) {
-    throw new Error("Perfil de acesso inválido.");
-  }
-  return data;
+async function signOut(){const {error}=await db.auth.signOut();if(error){alert("Não foi possível terminar a sessão.");return;}currentProfile=null;$("loginForm").reset();displayLogin();}
+async function countRows(table,filters=[]){
+ let q=db.from(table).select("*",{count:"exact",head:true});for(const [col,val] of filters)q=q.eq(col,val);
+ const {count,error}=await q;if(error)throw error;return count??0;
 }
-
-async function signIn(event) {
-  event.preventDefault();
-  $("loginButton").disabled = true;
-  $("loginButton").textContent = "A verificar...";
-  showLoginMessage("");
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: $("email").value.trim(),
-      password: $("senha").value
-    });
-    if (error) throw new Error("Email ou palavra-passe incorrectos.");
-
-    const profile = await validateProfile(data.user);
-
-    if (profile.role !== "admin") {
-      await db.auth.signOut();
-      throw new Error("Esta área está reservada ao administrador.");
-    }
-
-    displayApp(profile, data.user.email);
-    await loadDashboard();
-
-  } catch (error) {
-    await db.auth.signOut();
-    displayLogin();
-    showLoginMessage(error.message || "Não foi possível entrar.");
-  } finally {
-    $("loginButton").disabled = false;
-    $("loginButton").textContent = "Entrar no sistema";
-  }
+async function loadDashboard(){
+ $("connectionStatus").textContent="A consultar...";$("dashboardNotice").textContent="A carregar indicadores...";
+ try{
+  const [patients,encounters,services,employees]=await Promise.all([
+   countRows("patients"),countRows("encounters"),countRows("services"),countRows("profiles",[["role","employee"],["active",true]])
+  ]);
+  $("countPatients").textContent=patients.toLocaleString("pt-PT");$("countEncounters").textContent=encounters.toLocaleString("pt-PT");
+  $("countServices").textContent=services.toLocaleString("pt-PT");$("countEmployees").textContent=employees.toLocaleString("pt-PT");
+  $("encountersPageCount").textContent=encounters.toLocaleString("pt-PT");$("connectionStatus").textContent="Ligação activa";
+  $("dashboardNotice").textContent="Indicadores consultados directamente na base de dados.";
+ }catch(error){$("connectionStatus").textContent="Erro de consulta";$("dashboardNotice").textContent="Não foi possível carregar todos os indicadores. Verifique as permissões de leitura.";console.error(error);}
 }
-
-async function signOut() {
-  const { error } = await db.auth.signOut();
-  if (error) {
-    alert("Não foi possível terminar a sessão.");
-    return;
-  }
-  currentProfile = null;
-  $("loginForm").reset();
-  displayLogin();
+async function loadPatients(){
+ const body=$("patientsTable");body.innerHTML='<tr><td colspan="3" class="empty">A carregar pacientes...</td></tr>';
+ try{
+  const {data,error}=await db.from("patients").select("id,full_name,phone").order("full_name").limit(100);
+  if(error)throw error;patientsCache=data||[];renderPatients(patientsCache);
+ }catch(error){body.innerHTML='<tr><td colspan="3" class="empty">Não foi possível consultar pacientes.</td></tr>';console.error(error);}
 }
-
-async function countRows(table, filters = []) {
-  let query = db.from(table).select("*", {count:"exact",head:true});
-  for (const [column, value] of filters) query = query.eq(column, value);
-  const { count, error } = await query;
-  if (error) throw error;
-  return count ?? 0;
+function renderPatients(rows){
+ const body=$("patientsTable");if(!rows.length){body.innerHTML='<tr><td colspan="3" class="empty">Não existem pacientes para apresentar.</td></tr>';return;}
+ body.innerHTML=rows.map(p=>`<tr><td>${escapeHTML(p.full_name||"Sem nome")}</td><td>${escapeHTML(p.phone||"—")}</td><td>${escapeHTML(p.id||"—")}</td></tr>`).join("");
 }
-
-async function loadDashboard() {
-  $("connectionStatus").textContent = "A consultar...";
-  $("dashboardNotice").textContent = "A carregar indicadores...";
-
-  try {
-    const [patients, encounters, services, employees] = await Promise.all([
-      countRows("patients"),
-      countRows("encounters"),
-      countRows("services"),
-      countRows("profiles", [["role","employee"],["active",true]])
-    ]);
-
-    $("countPatients").textContent = patients.toLocaleString("pt-PT");
-    $("countEncounters").textContent = encounters.toLocaleString("pt-PT");
-    $("countServices").textContent = services.toLocaleString("pt-PT");
-    $("countEmployees").textContent = employees.toLocaleString("pt-PT");
-    $("encountersPageCount").textContent = encounters.toLocaleString("pt-PT");
-
-    $("connectionStatus").textContent = "Ligação activa";
-    $("dashboardNotice").textContent =
-      "Os indicadores foram consultados directamente na base de dados.";
-  } catch (error) {
-    $("connectionStatus").textContent = "Erro de consulta";
-    $("dashboardNotice").textContent =
-      "Não foi possível carregar todos os indicadores. Verifique as permissões RLS e a ligação ao Supabase.";
-    console.error("Dashboard:", error);
-  }
+function formatAOA(value){return Number(value).toLocaleString("pt-AO",{minimumFractionDigits:2,maximumFractionDigits:2})+" AOA";}
+function resetServiceForm(){
+ $("serviceForm").reset();$("serviceId").value="";$("serviceFormTitle").textContent="Cadastrar novo serviço";
+ $("saveServiceButton").textContent="Guardar serviço";$("cancelServiceEdit").classList.add("hidden");$("serviceMessage").textContent="";
 }
-
-async function loadPatients() {
-  const body = $("patientsTable");
-  body.innerHTML = '<tr><td colspan="3" class="empty">A carregar pacientes...</td></tr>';
-
-  try {
-    const { data, error } = await db
-      .from("patients")
-      .select("id,full_name,phone")
-      .order("full_name")
-      .limit(100);
-
-    if (error) throw error;
-    patientsCache = data || [];
-    renderPatients(patientsCache);
-  } catch (error) {
-    body.innerHTML = '<tr><td colspan="3" class="empty">Não foi possível consultar os pacientes. Verifique as permissões.</td></tr>';
-    console.error("Pacientes:", error);
-  }
-}
-
-function renderPatients(rows) {
-  const body = $("patientsTable");
-  if (!rows.length) {
-    body.innerHTML = '<tr><td colspan="3" class="empty">Não existem pacientes para apresentar.</td></tr>';
-    return;
-  }
-
-  body.innerHTML = rows.map(patient => `
-    <tr>
-      <td>${escapeHTML(patient.full_name || "Sem nome")}</td>
-      <td>${escapeHTML(patient.phone || "—")}</td>
-      <td>${escapeHTML(String(patient.id || "—"))}</td>
-    </tr>
-  `).join("");
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
-}
-
-async function loadServices() {
-  const body = $("servicesTable");
-  body.innerHTML = '<tr><td colspan="4" class="empty">A carregar...</td></tr>';
-
-  try {
-    const { data, error } = await db.from("services").select("*").limit(100);
-    if (error) throw error;
-
-    if (!data || !data.length) {
-      body.innerHTML = '<tr><td colspan="4" class="empty">Nenhum serviço cadastrado.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = data.map(service => {
-      const name = service.name ?? service.title ?? service.service_name ?? "Serviço";
-      const category = service.category ?? "—";
-      const price = service.price ?? service.amount ?? service.price_amount;
-      const active = service.active ?? service.is_active;
-
-      return `<tr>
-        <td>${escapeHTML(name)}</td>
-        <td>${escapeHTML(category)}</td>
-        <td>${price == null ? "—" : escapeHTML(String(price))}</td>
-        <td>${active === false ? "Inactivo" : "Activo"}</td>
-      </tr>`;
-    }).join("");
-  } catch (error) {
-    body.innerHTML = '<tr><td colspan="4" class="empty">Não foi possível consultar os serviços.</td></tr>';
-    console.error("Serviços:", error);
-  }
-}
-
-async function loadEmployees() {
-  const body = $("employeesTable");
-  body.innerHTML = '<tr><td colspan="4" class="empty">A carregar...</td></tr>';
-
-  try {
-    const { data, error } = await db
-      .from("profiles")
-      .select("full_name,role,active,can_access_clinical")
-      .order("full_name")
-      .limit(100);
-
-    if (error) throw error;
-
-    if (!data || !data.length) {
-      body.innerHTML = '<tr><td colspan="4" class="empty">Nenhum perfil disponível.</td></tr>';
-      return;
-    }
-
-    body.innerHTML = data.map(person => `
-      <tr>
-        <td>${escapeHTML(person.full_name || "Sem nome")}</td>
-        <td>${person.role === "admin" ? "Administrador" : "Funcionário"}</td>
-        <td>${person.active ? "Activo" : "Inactivo"}</td>
-        <td>${person.can_access_clinical ? "Autorizado" : "Não autorizado"}</td>
-      </tr>
-    `).join("");
-  } catch (error) {
-    body.innerHTML = '<tr><td colspan="4" class="empty">Não foi possível consultar os perfis.</td></tr>';
-    console.error("Funcionários:", error);
-  }
-}
-
-const pageTitles = {
-  dashboard:"Visão geral",
-  patients:"Pacientes",
-  encounters:"Atendimentos",
-  services:"Serviços e preços",
-  employees:"Funcionários",
-  payments:"Pagamentos",
-  reports:"Relatórios",
-  audit:"Auditoria"
-};
-
-async function navigate(page) {
-  if (!pageTitles[page]) return;
-
-  document.querySelectorAll(".page").forEach(section => section.classList.add("hidden"));
-  $("page-" + page).classList.remove("hidden");
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
+async function loadServices(){
+ const body=$("servicesTable");body.innerHTML='<tr><td colspan="5" class="empty">A carregar...</td></tr>';
+ try{
+  const {data,error}=await db.from("services").select("id,name,category,description,price,active").order("name");
+  if(error)throw error;
+  if(!data?.length){body.innerHTML='<tr><td colspan="5" class="empty">Ainda não existem serviços cadastrados.</td></tr>';return;}
+  body.innerHTML=data.map(s=>`<tr>
+   <td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.category||"—")}</td><td>${formatAOA(s.price)}</td><td>${s.active?"Activo":"Inactivo"}</td>
+   <td><button class="table-action" data-edit="${s.id}">Editar</button><button class="table-action" data-toggle="${s.id}">${s.active?"Desactivar":"Activar"}</button></td>
+  </tr>`).join("");
+  data.forEach(s=>{
+   body.querySelector(`[data-edit="${s.id}"]`).addEventListener("click",()=>{
+    $("serviceId").value=s.id;$("serviceName").value=s.name;$("serviceCategory").value=s.category||"";
+    $("serviceDescription").value=s.description||"";$("servicePrice").value=s.price;
+    $("serviceFormTitle").textContent="Editar serviço";$("saveServiceButton").textContent="Guardar alterações";
+    $("cancelServiceEdit").classList.remove("hidden");$("serviceForm").scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   body.querySelector(`[data-toggle="${s.id}"]`).addEventListener("click",async()=>{
+    const next=!s.active;if(!confirm(`Deseja ${next?"activar":"desactivar"} o serviço "${s.name}"?`))return;
+    try{const {error}=await db.from("services").update({active:next,updated_at:new Date().toISOString()}).eq("id",s.id);if(error)throw error;
+     showMessage("serviceMessage","Estado do serviço actualizado.");await loadServices();await loadDashboard();
+    }catch(e){showMessage("serviceMessage","Não foi possível alterar o estado: "+e.message,true);}
+   });
   });
-  $("topTitle").textContent = pageTitles[page];
-
-  $("sidebar").classList.remove("open");
-  $("overlay").classList.remove("show");
-
-  if (page === "patients") await loadPatients();
-  if (page === "services") await loadServices();
-  if (page === "employees") await loadEmployees();
-  if (page === "dashboard") await loadDashboard();
+ }catch(error){body.innerHTML='<tr><td colspan="5" class="empty">Erro ao carregar serviços. Verifique as permissões.</td></tr>';showMessage("serviceMessage",error.message,true);console.error(error);}
 }
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => navigate(button.dataset.page));
-});
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => navigate(button.dataset.go));
-});
-
-$("loginForm").addEventListener("submit", signIn);
-$("logoutButton").addEventListener("click", signOut);
-$("refreshDashboard").addEventListener("click", loadDashboard);
-$("refreshPatients").addEventListener("click", loadPatients);
-
-$("patientSearch").addEventListener("input", event => {
-  const term = event.target.value.toLocaleLowerCase("pt");
-  renderPatients(patientsCache.filter(patient =>
-    (patient.full_name || "").toLocaleLowerCase("pt").includes(term)
-  ));
-});
-
-$("menuToggle").addEventListener("click", () => {
-  $("sidebar").classList.toggle("open");
-  $("overlay").classList.toggle("show");
-});
-$("overlay").addEventListener("click", () => {
-  $("sidebar").classList.remove("open");
-  $("overlay").classList.remove("show");
-});
-
-async function restoreSession() {
-  const { data, error } = await db.auth.getSession();
-  if (error || !data.session) {
-    displayLogin();
-    return;
-  }
-
-  try {
-    const profile = await validateProfile(data.session.user);
-    if (profile.role !== "admin") {
-      await db.auth.signOut();
-      displayLogin();
-      return;
-    }
-    displayApp(profile, data.session.user.email);
-    await loadDashboard();
-  } catch (error) {
-    await db.auth.signOut();
-    displayLogin();
-    showLoginMessage(error.message);
-  }
+async function saveService(event){
+ event.preventDefault();const id=$("serviceId").value,name=$("serviceName").value.trim();
+ const category=$("serviceCategory").value.trim()||null,description=$("serviceDescription").value.trim()||null,price=Number($("servicePrice").value);
+ if(!name||!Number.isFinite(price)||price<=0){showMessage("serviceMessage","Introduza um nome e um preço válido.",true);return;}
+ const button=$("saveServiceButton");button.disabled=true;
+ try{
+  let result;
+  if(id)result=await db.from("services").update({name,category,description,price,updated_at:new Date().toISOString()}).eq("id",id);
+  else result=await db.from("services").insert({name,category,description,price,active:true});
+  if(result.error)throw result.error;
+  resetServiceForm();showMessage("serviceMessage",id?"Serviço actualizado com sucesso.":"Serviço cadastrado com sucesso.");
+  await loadServices();await loadDashboard();
+ }catch(error){showMessage("serviceMessage","Não foi possível guardar: "+error.message,true);}
+ finally{button.disabled=false;}
 }
-
+async function loadEmployees(){
+ const body=$("employeesTable");body.innerHTML='<tr><td colspan="4" class="empty">A carregar...</td></tr>';
+ try{
+  const {data,error}=await db.from("profiles").select("id,full_name,role,active,can_access_clinical").eq("role","employee").order("full_name");
+  if(error)throw error;
+  if(!data?.length){body.innerHTML='<tr><td colspan="4" class="empty">Ainda não existem funcionários cadastrados.</td></tr>';return;}
+  body.innerHTML=data.map(p=>`<tr><td>${escapeHTML(p.full_name)}</td><td>${p.active?"Activo":"Inactivo"}</td><td>${p.can_access_clinical?"Autorizado":"Não autorizado"}</td>
+   <td><button class="table-action" data-state="${p.id}">${p.active?"Desactivar":"Activar"}</button><button class="table-action" data-clinical="${p.id}">${p.can_access_clinical?"Retirar acesso clínico":"Autorizar acesso clínico"}</button></td></tr>`).join("");
+  data.forEach(p=>{
+   const change=async(field,next,description)=>{
+    if(!confirm(`Deseja ${description} para ${p.full_name}?`))return;
+    try{
+     const {error}=await db.from("profiles").update({[field]:next,updated_at:new Date().toISOString()}).eq("id",p.id).eq("role","employee");
+     if(error)throw error;showMessage("employeeMessage","Permissão actualizada com sucesso.");await loadEmployees();await loadDashboard();
+    }catch(e){showMessage("employeeMessage","Não foi possível actualizar: "+e.message,true);}
+   };
+   body.querySelector(`[data-state="${p.id}"]`).addEventListener("click",()=>change("active",!p.active,p.active?"desactivar":"activar"));
+   body.querySelector(`[data-clinical="${p.id}"]`).addEventListener("click",()=>change("can_access_clinical",!p.can_access_clinical,p.can_access_clinical?"retirar o acesso clínico":"autorizar o acesso clínico"));
+  });
+ }catch(error){body.innerHTML='<tr><td colspan="4" class="empty">Erro ao carregar funcionários.</td></tr>';showMessage("employeeMessage",error.message,true);console.error(error);}
+}
+const pageTitles={dashboard:"Visão geral",patients:"Pacientes",encounters:"Atendimentos",services:"Serviços e preços",employees:"Funcionários",payments:"Pagamentos",reports:"Relatórios",audit:"Auditoria"};
+async function navigate(page){
+ if(!pageTitles[page])return;document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));$("page-"+page).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("topTitle").textContent=pageTitles[page];
+ $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
+ if(page==="patients")await loadPatients();if(page==="services")await loadServices();if(page==="employees")await loadEmployees();if(page==="dashboard")await loadDashboard();
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+$("loginForm").addEventListener("submit",signIn);$("logoutButton").addEventListener("click",signOut);
+$("refreshDashboard").addEventListener("click",loadDashboard);$("refreshPatients").addEventListener("click",loadPatients);
+$("serviceForm").addEventListener("submit",saveService);$("cancelServiceEdit").addEventListener("click",resetServiceForm);
+$("refreshServices").addEventListener("click",loadServices);$("refreshEmployees").addEventListener("click",loadEmployees);
+$("patientSearch").addEventListener("input",e=>{const term=e.target.value.toLocaleLowerCase("pt");renderPatients(patientsCache.filter(p=>(p.full_name||"").toLocaleLowerCase("pt").includes(term)));});
+$("menuToggle").addEventListener("click",()=>{$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");});
+$("overlay").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");});
+async function restoreSession(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session){displayLogin();return;}
+ try{const profile=await validateProfile(data.session.user);displayApp(profile,data.session.user.email);await loadDashboard();}
+ catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message,true);}
+}
 restoreSession();
 </script>
-
 </body>
 </html>
