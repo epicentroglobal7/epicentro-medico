@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ed4b12">
+<title>EPICENTRO | Centro Médico</title>
+<style>
+:root{--orange:#ed4b12;--orange2:#f47716;--dark:#191514;--sidebar:#211c1a;--bg:#f5f5f6;--white:#fff;--muted:#777;--border:#ececee;--red:#b42318}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:var(--bg);color:#252525;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+#loginSection{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#171313,#30201c)}
+.login-card{background:#fff;width:100%;max-width:420px;padding:36px 28px;border-radius:22px;box-shadow:0 15px 50px #0006}
+.brand{text-align:center;margin-bottom:30px}.logo{width:66px;height:66px;border:5px solid var(--orange);border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;color:var(--orange);font-size:35px;font-weight:bold}
+.brand h1{color:var(--orange);font-size:29px;letter-spacing:1px}.brand h2{font-size:14px;letter-spacing:3px;margin-top:3px}.brand p{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.login-card h3{text-align:center;margin-bottom:20px}.field{margin-bottom:15px}.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;outline:none;background:white}.field textarea{min-height:75px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange)}
+.primary-btn{border:0;border-radius:9px;padding:13px 16px;background:linear-gradient(90deg,var(--orange2),#df3512);color:white;font-weight:bold}.primary-btn:disabled{opacity:.6;cursor:wait}.primary-btn.full{width:100%}
+.message{font-size:13px;margin-top:12px;line-height:1.5}.error{color:var(--red)}.success{color:#18794e}.login-footer{text-align:center;color:#888;font-size:12px;margin-top:25px}
+#app{min-height:100vh}.sidebar{width:255px;background:var(--sidebar);color:white;position:fixed;inset:0 auto 0 0;padding:22px 15px;display:flex;flex-direction:column;z-index:20;transition:transform .25s;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:11px;padding:5px 8px 25px}.side-logo{width:43px;height:43px;border:3px solid var(--orange);color:var(--orange);border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:24px}
+.side-brand strong{font-size:19px;color:#ff6a2b;letter-spacing:1px}.side-brand small{display:block;font-size:10px;letter-spacing:2px;color:#ddd}
+.nav-label{font-size:10px;color:#a69c98;letter-spacing:1.5px;padding:12px 10px 8px}.nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 13px;border:0;border-radius:8px;background:transparent;color:#ddd;text-align:left;font-size:13px;margin:2px 0}
+.nav-btn:hover,.nav-btn.active{background:#3b2a24;color:white}.nav-btn.active{border-left:3px solid var(--orange)}.nav-icon{width:19px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto;border-top:1px solid #49403c;padding-top:15px}.profile-mini{padding:10px;font-size:12px;color:#ddd;overflow-wrap:anywhere}.profile-mini strong{display:block;color:white;margin-bottom:4px}.logout-btn{width:100%;padding:11px;border:1px solid #67534b;border-radius:8px;background:transparent;color:#fff}
+.main{margin-left:255px;min-height:100vh}.topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:10}
+.top-title{font-size:18px;font-weight:bold}.top-subtitle{font-size:11px;color:var(--muted);margin-top:4px}.top-right{display:flex;align-items:center;gap:12px;font-size:12px;color:#666}.admin-pill{background:#fff0e9;color:#d94312;padding:8px 12px;border-radius:20px;font-weight:bold}.menu-toggle{display:none;border:0;background:none;font-size:24px}
+.content{padding:28px;max-width:1500px;margin:auto}.page-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px;gap:12px;flex-wrap:wrap}.page-heading h1{font-size:24px}.page-heading p{font-size:13px;color:var(--muted);margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;margin-bottom:25px}.stat-card{background:white;border:1px solid var(--border);border-radius:12px;padding:19px;min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center}.stat-icon{width:38px;height:38px;border-radius:10px;background:#fff0e9;color:var(--orange);display:grid;place-items:center;font-size:19px}.stat-label{font-size:12px;color:var(--muted);margin-top:15px}.stat-value{font-size:26px;font-weight:bold;margin-top:7px;overflow-wrap:anywhere}.stat-note{font-size:11px;color:#888;margin-top:6px}
+.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px;flex-wrap:wrap}.panel-header h2{font-size:16px}.panel-header p{font-size:12px;color:var(--muted);margin-top:4px}.status{font-size:11px;padding:6px 9px;border-radius:20px;background:#f1f1f1;color:#555}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.quick-card{text-align:left;padding:17px;border:1px solid var(--border);border-radius:10px;background:#fff;min-height:105px}.quick-card:hover{border-color:var(--orange);background:#fffaf7}.quick-card span{font-size:22px;color:var(--orange)}.quick-card strong{display:block;font-size:13px;margin-top:12px}.quick-card small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}th{color:#777;font-weight:600;background:#fafafa;white-space:nowrap}
+.empty{padding:25px;text-align:center;color:#888;font-size:13px}.section-note{background:#fff9f5;border:1px solid #f6dfd3;color:#77513f;border-radius:10px;padding:14px;font-size:13px;line-height:1.6;margin-bottom:18px}
+.search-input{padding:11px 13px;border:1px solid #ddd;border-radius:8px;width:100%;max-width:320px}.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.refresh-btn{padding:9px 12px;border:1px solid #ddd;background:white;border-radius:8px;font-size:12px}.refresh-btn:hover{border-color:var(--orange);color:var(--orange)}
+.table-action{padding:7px 9px;border:1px solid #ddd;background:white;border-radius:7px;font-size:11px;margin:2px}.table-action:hover{border-color:var(--orange);color:var(--orange)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-grid .wide{grid-column:1/-1}.inline-check{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 15px}.inline-check input{width:16px;height:16px;accent-color:var(--orange)}
+.footer{text-align:center;color:#999;font-size:11px;padding:20px}.overlay{display:none}
+.form-hint{font-size:11px;color:#777;margin-top:5px;line-height:1.4}
+.badge{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff0e9;color:#bd4218;font-size:11px}
+.amount{font-weight:bold;color:#18794e}
+
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-toggle{display:block}.topbar{padding:0 15px;height:64px}.content{padding:19px 14px}.stats{gap:10px}.stat-card{padding:14px}.stat-value{font-size:22px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overlay.show{display:block;position:fixed;inset:0;background:#0007;z-index:15}.top-right .admin-pill{display:none}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+
+@media print{
+  body.printing *{visibility:hidden!important}
+  body.printing #receiptPreview,body.printing #receiptPreview *{visibility:visible!important}
+  body.printing #receiptPreview{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0;padding:28px;background:#fff;border:0;box-shadow:none}
+  body.printing #receiptPreview .no-print{display:none!important}
+}
+.receipt-paper{max-width:720px;margin:18px auto;padding:28px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#222}
+.receipt-paper h2{text-align:center;color:var(--orange);margin-bottom:4px}.receipt-paper .receipt-sub{text-align:center;color:#666;font-size:12px;margin-bottom:22px}.receipt-paper .receipt-line{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}.receipt-paper .receipt-total{font-size:20px;font-weight:bold;color:#18794e}.receipt-paper .receipt-foot{text-align:center;color:#777;font-size:11px;margin-top:22px;line-height:1.6}
+</style>
+</head>
+<body>
+<section id="loginSection">
+  <div class="login-card">
+    <header class="brand"><div class="logo">E</div><h1>EPICENTRO</h1><h2>CENTRO MÉDICO</h2><p>Sistema Integrado de Gestão de Pacientes e Serviços</p></header>
+    <h3>Acesso ao Sistema</h3>
+    <form id="loginForm">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Introduza o seu email" required></div>
+      <div class="field"><label for="senha">Palavra-passe</label><input id="senha" type="password" autocomplete="current-password" placeholder="Introduza a palavra-passe" required></div>
+      <button class="primary-btn full" id="loginButton" type="submit">Entrar no sistema</button><div id="loginMessage" class="message" role="status"></div>
+    </form>
+    <p class="login-footer">EPICENTRO CENTRO MÉDICO<br>Gestão • Saúde • Confiança</p>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <div class="overlay" id="overlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand"><div class="side-logo">E</div><div><strong>EPICENTRO</strong><small>CENTRO MÉDICO</small></div></div>
+    <div class="nav-label" id="adminNavLabel">PRINCIPAL</div>
+    <button class="nav-btn active" data-page="dashboard" data-admin-only><span class="nav-icon">▦</span> Visão geral</button>
+    <div class="nav-label hidden" data-employee-only>ÁREA DE TRABALHO</div>
+    <button class="nav-btn hidden" data-page="employee-home" data-employee-only><span class="nav-icon">⌂</span> Meu painel</button>
+    <button class="nav-btn hidden" data-page="patients" data-employee-only><span class="nav-icon">♙</span> Pacientes</button>
+    <button class="nav-btn hidden" data-page="encounters" data-employee-only><span class="nav-icon">✚</span> Atendimentos</button>
+    <button class="nav-btn hidden" data-page="my-finance" data-employee-only><span class="nav-icon">◎</span> Minha faturação</button>
+    <div class="nav-label" data-admin-only>GESTÃO CLÍNICA</div>
+    <button class="nav-btn" data-page="patients" data-operational><span class="nav-icon">♙</span> Pacientes</button>
+    <button class="nav-btn" data-page="encounters" data-operational><span class="nav-icon">✚</span> Atendimentos</button>
+    <button class="nav-btn" data-page="services" data-admin-only><span class="nav-icon">▤</span> Serviços e preços</button>
+    <div class="nav-label" data-admin-only>ADMINISTRAÇÃO</div>
+    <button class="nav-btn" data-page="employees" data-admin-only><span class="nav-icon">♧</span> Funcionários</button>
+    <button class="nav-btn" data-page="payments" data-admin-only><span class="nav-icon">◎</span> Pagamentos</button>
+    <button class="nav-btn" data-page="reports" data-admin-only><span class="nav-icon">▥</span> Relatórios</button>
+    <button class="nav-btn" data-page="audit" data-admin-only><span class="nav-icon">◷</span> Auditoria</button>
+    <div class="side-bottom"><div class="profile-mini"><strong id="sidebarName">Administrador</strong><span id="sidebarEmail"></span></div><button class="logout-btn" id="logoutButton">↪ Terminar sessão</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:13px"><button class="menu-toggle" id="menuToggle">☰</button><div><div class="top-title" id="topTitle">Visão geral</div><div class="top-subtitle">Sistema Integrado de Gestão de Pacientes e Serviços</div></div></div>
+      <div class="top-right"><span id="currentDate"></span><span class="admin-pill" id="topRole">ADMINISTRADOR</span></div>
+    </header>
+
+    <div class="content">
+      <section class="page hidden" id="page-employee-home">
+        <div class="page-heading"><div><h1 id="employeeWelcome">Bem-vindo ao EPICENTRO</h1><p>Este é o seu espaço de trabalho.</p></div></div>
+        <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Perfil de acesso</span><span class="stat-icon">♙</span></div><div class="stat-value" style="font-size:20px">Funcionário</div><div class="stat-note">Conta operacional</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Acesso clínico</span><span class="stat-icon">✚</span></div><div class="stat-value" id="employeeClinicalAccess" style="font-size:20px">A verificar</div><div class="stat-note">Permissão atribuída pelo administrador</div></article>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Bem-vindo ao seu painel</h2><p id="employeePanelName">A sua conta está autenticada.</p></div><span class="status">Sessão activa</span></div>
+          <div class="section-note">Pode consultar a lista geral de pacientes e registar atendimentos. Os dados clínicos detalhados dependem da autorização clínica. A faturação apresentada ao funcionário é exclusivamente a sua.</div><div class="quick-grid"><button class="quick-card" data-go="patients"><span>♙</span><strong>Consultar pacientes</strong><small>Pesquisar e cadastrar</small></button><button class="quick-card" data-go="encounters"><span>✚</span><strong>Novo atendimento</strong><small>Registar serviços e pagamentos</small></button><button class="quick-card" data-go="my-finance"><span>◎</span><strong>Minha faturação</strong><small>Consultar os meus recebimentos</small></button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-dashboard">
+        <div class="page-heading"><div><h1>Painel de controlo</h1><p>Resumo geral da actividade do centro médico.</p></div><button class="refresh-btn" id="refreshDashboard">↻ Actualizar dados</button></div>
+        <div class="stats">
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Total de pacientes</span><span class="stat-icon">♙</span></div><div class="stat-value" id="countPatients">—</div><div class="stat-note">Registos existentes</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Atendimentos</span><span class="stat-icon">✚</span></div><div class="stat-value" id="countEncounters">—</div><div class="stat-note">Registos existentes</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Serviços cadastrados</span><span class="stat-icon">▤</span></div><div class="stat-value" id="countServices">—</div><div class="stat-note">Catálogo de serviços</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-label">Funcionários</span><span class="stat-icon">♧</span></div><div class="stat-value" id="countEmployees">—</div><div class="stat-note">Perfis activos</div></article>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Acesso rápido</h2><p>Áreas principais de gestão.</p></div><span class="status">Administrador</span></div><div class="quick-grid">
+          <button class="quick-card" data-go="patients"><span>♙</span><strong>Pacientes</strong><small>Consultar registos</small></button>
+          <button class="quick-card" data-go="encounters"><span>✚</span><strong>Atendimentos</strong><small>Consultar actividade</small></button>
+          <button class="quick-card" data-go="employees"><span>♧</span><strong>Funcionários</strong><small>Gerir perfis</small></button>
+          <button class="quick-card" data-go="services"><span>▤</span><strong>Serviços</strong><small>Gerir catálogo e preços</small></button>
+          <button class="quick-card" data-go="payments"><span>◎</span><strong>Pagamentos</strong><small>Área financeira</small></button>
+          <button class="quick-card" data-go="reports"><span>▥</span><strong>Relatórios</strong><small>Indicadores e resultados</small></button>
+        </div></div>
+        <div class="panel"><div class="panel-header"><div><h2>Estado da ligação</h2><p>Comunicação com a base de dados.</p></div><span class="status" id="connectionStatus">A verificar...</span></div><div id="dashboardNotice" class="empty">A carregar informações...</div></div>
+      </section>
+
+      <section class="page hidden" id="page-patients">
+        <div class="page-heading"><div><h1>Pacientes</h1><p>Consultar, pesquisar e cadastrar pacientes.</p></div><button class="refresh-btn" id="refreshPatients">↻ Actualizar</button></div>
+        <div class="panel">
+          <div class="panel-header"><div><h2 id="patientFormTitle">Cadastrar paciente</h2><p>O número de processo é criado automaticamente e permanece associado ao paciente.</p></div></div>
+          <form id="patientForm">
+            <input type="hidden" id="patientId">
+            <div class="form-grid">
+              <div class="field wide"><label for="patientName">Nome completo *</label><input id="patientName" required maxlength="160"></div>
+              <div class="field"><label for="patientBirth">Data de nascimento *</label><input id="patientBirth" type="date" required></div>
+              <div class="field"><label for="patientSex">Sexo</label><select id="patientSex"><option value="">Não indicado</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option><option value="Outro">Outro</option></select></div>
+              <div class="field"><label for="patientPhone">Telefone 1 *</label><input id="patientPhone" required maxlength="40" type="tel"></div>
+              <div class="field"><label for="patientPhone2">Telefone 2</label><input id="patientPhone2" maxlength="40" type="tel"></div>
+              <div class="field wide"><label for="patientAddress">Morada</label><input id="patientAddress" maxlength="250"></div>
+              <div class="field"><label for="patientIdNumber">Documento de identificação</label><input id="patientIdNumber" maxlength="80"></div>
+              <div class="field"><label for="patientBlood">Grupo sanguíneo</label><select id="patientBlood"><option value="">Não indicado</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+              <div class="field wide"><label for="patientEmergency">Contacto de emergência</label><input id="patientEmergency" maxlength="160"></div>
+            </div>
+            <div class="action-row"><button class="primary-btn" id="savePatientButton" type="submit">Guardar paciente</button><button class="refresh-btn hidden" id="cancelPatientEdit" type="button">Cancelar edição</button></div>
+            <div id="patientFormMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="action-row"><input class="search-input" id="patientSearch" placeholder="Pesquisar por nome, processo ou telefone..."><button class="refresh-btn" id="refreshPatients2">↻ Actualizar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>N.º processo</th><th>Paciente</th><th>Telefone</th><th>Estado</th><th>Acções</th></tr></thead><tbody id="patientsTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-encounters">
+        <div class="page-heading"><div><h1>Atendimentos</h1><p>Registar atendimentos permanentes ou avulsos.</p></div><button class="refresh-btn" id="refreshEncounters">↻ Actualizar</button></div>
+        <div class="section-note">Cada atendimento pertence ao funcionário que o regista. Um atendimento avulso não cria processo permanente. Confirme sempre a identidade e os dados necessários antes de prestar cuidados.</div>
+        <div class="panel">
+          <div class="panel-header"><div><h2>Novo atendimento</h2><p>Registe primeiro o atendimento e os serviços prestados.</p></div></div>
+          <form id="encounterForm">
+            <div class="form-grid">
+              <div class="field"><label for="customerType">Tipo de cliente *</label><select id="customerType"><option value="registered">Paciente com processo</option><option value="walk_in">Atendimento avulso</option></select></div>
+              <div class="field" id="registeredPatientField"><label for="encounterPatient">Paciente *</label><select id="encounterPatient" required><option value="">Seleccione um paciente</option></select></div>
+              <div class="field hidden" id="walkNameField"><label for="walkName">Nome do cliente *</label><input id="walkName" maxlength="160"></div>
+              <div class="field hidden" id="customerPhoneField"><label for="customerPhone">Telefone 1 *</label><input id="customerPhone" type="tel" maxlength="40"></div>
+              <div class="field hidden" id="customerPhone2Field"><label for="customerPhone2">Telefone 2</label><input id="customerPhone2" type="tel" maxlength="40"></div>
+              <div class="field wide" id="registeredContactNote">Os contactos do paciente serão utilizados automaticamente a partir do processo seleccionado.</div>
+              <div class="field wide"><label for="encounterNotes">Observações administrativas</label><textarea id="encounterNotes" maxlength="1000"></textarea></div>
+            </div>
+            <div class="panel" style="background:#fafafa">
+              <div class="panel-header"><div><h2>Serviços realizados</h2><p>Seleccione um serviço e indique a quantidade.</p></div></div>
+              <div class="form-grid">
+                <div class="field"><label for="encounterService">Serviço *</label><select id="encounterService"><option value="">A carregar serviços...</option></select></div>
+                <div class="field"><label for="encounterQuantity">Quantidade *</label><input id="encounterQuantity" type="number" min="1" step="1" value="1"></div>
+              </div>
+              <button class="refresh-btn" type="button" id="addEncounterService">Adicionar serviço</button>
+              <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Serviço</th><th>Qtd.</th><th>Preço unit.</th><th>Total</th><th></th></tr></thead><tbody id="encounterItemsTable"><tr><td colspan="5" class="empty">Nenhum serviço adicionado.</td></tr></tbody></table></div>
+              <p style="margin-top:12px;text-align:right">Total previsto: <strong id="encounterTotal">0,00 AOA</strong></p>
+            </div>
+            <div class="action-row"><button class="primary-btn" id="saveEncounterButton" type="submit">Registar atendimento</button></div>
+            <div id="encounterMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Os meus atendimentos</h2><p>O funcionário consulta os próprios registos; o administrador consulta os registos gerais.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Tipo</th><th>Total</th><th>Pago</th><th>Em dívida</th><th>Estado</th><th>Acção</th></tr></thead><tbody id="encountersTable"><tr><td colspan="8" class="empty">A carregar...</td></tr></tbody></table></div>
+        </div>
+        <div class="panel hidden" id="paymentPanel">
+          <div class="panel-header"><div><h2>Registar pagamento</h2><p id="paymentEncounterLabel">Seleccione um atendimento.</p></div><button class="refresh-btn" type="button" id="closePaymentPanel">Fechar</button></div>
+          <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+            <article class="stat-card"><div class="stat-label">Total do atendimento</div><div class="stat-value" id="paymentTotal">0,00 AOA</div></article>
+            <article class="stat-card"><div class="stat-label">Já pago</div><div class="stat-value" id="paymentPaid">0,00 AOA</div></article>
+            <article class="stat-card"><div class="stat-label">Saldo em dívida</div><div class="stat-value" id="paymentBalance">0,00 AOA</div></article>
+          </div>
+          <form id="paymentForm"><input type="hidden" id="paymentEncounterId"><div class="form-grid">
+            <div class="field"><label for="paymentAmount">Valor a receber (AOA) *</label><input id="paymentAmount" type="number" min="1" step="0.01" required></div>
+            <div class="field"><label for="paymentMethod">Método de pagamento *</label><select id="paymentMethod" required><option value="cash">Dinheiro</option><option value="transfer">Transferência</option><option value="tpa">TPA</option><option value="other">Outro</option></select></div>
+            <div class="field wide"><label for="paymentReference">Referência (opcional)</label><input id="paymentReference" maxlength="120" placeholder="N.º de referência ou observação"></div>
+          </div><div class="action-row"><button class="primary-btn" id="savePaymentButton" type="submit">Registar pagamento e emitir recibo</button></div><div class="message" id="paymentMessage" role="status"></div></form>
+          <div id="receiptPreview" class="hidden"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-services">
+        <div class="page-heading"><div><h1>Serviços e preços</h1><p>Gerir o catálogo de serviços do centro médico.</p></div></div>
+        <div class="panel">
+          <div class="panel-header"><div><h2 id="serviceFormTitle">Cadastrar novo serviço</h2><p>Preencha os dados e guarde o serviço.</p></div></div>
+          <form id="serviceForm">
+            <input type="hidden" id="serviceId">
+            <div class="form-grid">
+              <div class="field"><label for="serviceName">Nome do serviço *</label><input id="serviceName" required maxlength="150" placeholder="Ex.: Consulta de clínica geral"></div>
+              <div class="field"><label for="serviceCategory">Categoria</label><input id="serviceCategory" maxlength="100" placeholder="Ex.: Consultas, exames"></div>
+              <div class="field wide"><label for="serviceDescription">Descrição</label><textarea id="serviceDescription" maxlength="500" placeholder="Descrição breve do serviço"></textarea></div>
+              <div class="field"><label for="servicePrice">Preço (AOA) *</label><input id="servicePrice" type="number" min="0.01" step="0.01" required placeholder="Ex.: 5000"></div>
+            </div>
+            <div class="action-row"><button class="primary-btn" type="submit" id="saveServiceButton">Guardar serviço</button><button class="refresh-btn hidden" type="button" id="cancelServiceEdit">Cancelar edição</button></div>
+            <div id="serviceMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Catálogo de serviços</h2><p>Serviços e preços registados.</p></div><button class="refresh-btn" id="refreshServices">↻ Actualizar</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Categoria</th><th>Preço</th><th>Estado</th><th>Acções</th></tr></thead><tbody id="servicesTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-employees">
+        <div class="page-heading"><div><h1>Funcionários</h1><p>Consultar contas e gerir permissões de acesso.</p></div><button class="refresh-btn" id="refreshEmployees">↻ Actualizar</button></div>
+        <div class="section-note">Cadastre contas de funcionários através de uma função administrativa protegida. A palavra-passe é enviada directamente ao servidor seguro e não fica guardada no navegador.</div>
+        <div class="panel">
+          <div class="panel-header"><div><h2>Cadastrar funcionário</h2><p>Criar uma nova conta de acesso ao EPICENTRO.</p></div></div>
+          <form id="employeeForm">
+            <div class="form-grid">
+              <div class="field"><label for="employeeName">Nome completo *</label><input id="employeeName" type="text" autocomplete="name" required maxlength="120" placeholder="Nome do funcionário"></div>
+              <div class="field"><label for="employeeEmail">Email de acesso *</label><input id="employeeEmail" type="email" autocomplete="off" required placeholder="funcionario@exemplo.com"></div>
+              <div class="field"><label for="employeePassword">Palavra-passe inicial *</label><input id="employeePassword" type="password" autocomplete="new-password" minlength="10" required placeholder="Mínimo de 10 caracteres"></div>
+              <div class="field"><label for="employeePasswordConfirm">Confirmar palavra-passe *</label><input id="employeePasswordConfirm" type="password" autocomplete="new-password" minlength="10" required placeholder="Repita a palavra-passe"></div>
+            </div>
+            <button class="primary-btn" id="createEmployeeButton" type="submit">Criar conta de funcionário</button>
+            <div id="employeeCreateMessage" class="message" role="status"></div>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-header"><div><h2>Funcionários cadastrados</h2><p>Contas existentes no sistema.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Estado</th><th>Acesso clínico</th><th>Acções</th></tr></thead><tbody id="employeesTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody></table></div>
+          <div id="employeeMessage" class="message" role="status"></div>
+        </div>
+      </section>
+
+      <section class="page hidden" id="page-payments"><div class="page-heading"><div><h1>Pagamentos</h1><p>Controlo financeiro, recebimentos e saldos em dívida.</p></div><button class="refresh-btn" id="refreshPayments">↻ Actualizar</button></div><div class="stats"><article class="stat-card"><div class="stat-label">Total recebido (filtro aplicado)</div><div class="stat-value" id="adminPaymentsTotal">—</div></article><article class="stat-card"><div class="stat-label">Movimentos</div><div class="stat-value" id="adminPaymentsCount">—</div></article><article class="stat-card"><div class="stat-label">Saldo em dívida</div><div class="stat-value" id="adminDebtTotal">—</div></article></div><div class="panel"><div class="panel-header"><div><h2>Filtros de pagamentos</h2><p>Pesquise por paciente, funcionário, atendimento ou método.</p></div></div><div class="form-grid"><div class="field"><label for="paymentsSearch">Pesquisa</label><input id="paymentsSearch" type="search" placeholder="Nome, funcionário ou atendimento"></div><div class="field"><label for="paymentsMethod">Método</label><select id="paymentsMethod"><option value="">Todos os métodos</option><option value="cash">Dinheiro</option><option value="tpa">TPA</option><option value="transfer">Transferência</option><option value="other">Outro</option></select></div><div class="field"><label for="paymentsFrom">De</label><input id="paymentsFrom" type="date"></div><div class="field"><label for="paymentsTo">Até</label><input id="paymentsTo" type="date"></div></div><div class="action-row"><button class="refresh-btn" id="clearPaymentFilters">Limpar filtros</button></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente / Cliente</th><th>Atendimento</th><th>Valor</th><th>Método</th><th>Recebido por</th></tr></thead><tbody id="paymentsTable"><tr><td colspan="6" class="empty">A carregar...</td></tr></tbody></table></div></div><div class="panel"><div class="panel-header"><div><h2>Atendimentos com saldo em dívida</h2><p>Inclui atendimentos parcialmente pagos ou ainda sem pagamento.</p></div></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Paciente / Cliente</th><th>Atendimento</th><th>Funcionário</th><th>Total</th><th>Pago</th><th>Em dívida</th></tr></thead><tbody id="debtsTable"><tr><td colspan="7" class="empty">A carregar...</td></tr></tbody></table></div></div></section>
+      <section class="page hidden" id="page-my-finance"><div class="page-heading"><div><h1>Minha faturação</h1><p>Os seus recebimentos e produção.</p></div><button class="refresh-btn" id="refreshMyFinance">↻ Actualizar</button></div><div class="stats"><article class="stat-card"><div class="stat-label">Total recebido</div><div class="stat-value" id="myFinanceTotal">—</div></article><article class="stat-card"><div class="stat-label">Pagamentos</div><div class="stat-value" id="myFinanceCount">—</div></article></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Método</th><th>Atendimento</th></tr></thead><tbody id="myFinanceTable"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody></table></div></div></section>
+      <section class="page hidden" id="page-reports"><div class="page-heading"><div><h1>Relatórios</h1><p>Indicadores de actividade, produção e recebimentos do centro médico.</p></div><button class="refresh-btn" id="refreshReports">↻ Actualizar</button></div>
+        <div class="panel"><div class="panel-header"><div><h2>Período do relatório</h2><p>Os filtros aplicam-se aos atendimentos e pagamentos.</p></div></div><div class="form-grid"><div class="field"><label for="reportFrom">De</label><input id="reportFrom" type="date"></div><div class="field"><label for="reportTo">Até</label><input id="reportTo" type="date"></div></div><div class="action-row"><button class="refresh-btn" id="clearReportFilters">Limpar período</button></div></div>
+        <div class="stats"><article class="stat-card"><div class="stat-label">Pacientes cadastrados</div><div class="stat-value" id="reportPatients">—</div></article><article class="stat-card"><div class="stat-label">Atendimentos no período</div><div class="stat-value" id="reportEncounters">—</div></article><article class="stat-card"><div class="stat-label">Valor dos serviços</div><div class="stat-value" id="reportBilled">—</div></article><article class="stat-card"><div class="stat-label">Pagamentos recebidos</div><div class="stat-value" id="reportPayments">—</div></article><article class="stat-card"><div class="stat-label">Saldo em dívida</div><div class="stat-value" id="reportDebt">—</div></article></div>
+        <div class="panel"><div class="panel-header"><div><h2>Produtividade por funcionário</h2><p>Número de atendimentos e valor dos serviços associados.</p></div></div><div class="table-wrap"><table><thead><tr><th>Funcionário</th><th>Atendimentos</th><th>Valor dos serviços</th><th>Recebido</th></tr></thead><tbody id="reportEmployees"><tr><td colspan="4" class="empty">A carregar...</td></tr></tbody></table></div></div>
+        <div class="panel"><div class="panel-header"><div><h2>Serviços mais realizados</h2><p>Quantidade e valor dos serviços registados no período.</p></div></div><div class="table-wrap"><table><thead><tr><th>Serviço</th><th>Quantidade</th><th>Valor produzido</th></tr></thead><tbody id="reportServices"><tr><td colspan="3" class="empty">A carregar...</td></tr></tbody></table></div></div>
+        <div class="panel"><div class="panel-header"><div><h2>Recebimentos por método</h2><p>Valores efectivamente registados como pagos.</p></div></div><div class="table-wrap"><table><thead><tr><th>Método</th><th>Movimentos</th><th>Total recebido</th></tr></thead><tbody id="reportMethods"><tr><td colspan="3" class="empty">A carregar...</td></tr></tbody></table></div></div>
+        <div class="section-note">Distinção importante: valor dos serviços corresponde aos totais dos atendimentos; pagamentos recebidos correspondem apenas aos movimentos financeiros registados. O saldo em dívida é calculado pela diferença entre ambos.</div></section>
+      <section class="page hidden" id="page-audit"><div class="page-heading"><div><h1>Auditoria</h1><p>Registos de operações disponíveis.</p></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>Data</th><th>Utilizador</th><th>Acção</th><th>Tabela</th><th>Detalhes</th></tr></thead><tbody id="auditTable"><tr><td colspan="5" class="empty">A carregar...</td></tr></tbody></table></div></div></section>
+    </div>
+    <footer class="footer">EPICENTRO CENTRO MÉDICO · Gestão • Saúde • Confiança</footer>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://pzeonudyqktbejuemwuv.supabase.co";
+const SUPABASE_KEY="sb_publishable_h9HOAG4TKtDNz5qPA3LRKg_lWJtn716";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentProfile=null,patientsCache=[];
+
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showMessage(id,message,isError=false){const el=$(id);el.textContent=message;el.className="message "+(isError?"error":"success");}
+function displayLogin(){ $("loginSection").classList.remove("hidden");$("app").classList.add("hidden"); }
+function displayApp(profile,email){
+ currentProfile=profile;$("loginSection").classList.add("hidden");$("app").classList.remove("hidden");
+ $("sidebarName").textContent=profile.full_name||"Utilizador";$("sidebarEmail").textContent=email||"";
+ $("currentDate").textContent=new Date().toLocaleDateString("pt-PT");
+ const isAdmin=profile.role==="admin";
+ $("topRole").textContent=isAdmin?"ADMINISTRADOR":"FUNCIONÁRIO";
+ document.querySelectorAll("[data-admin-only]").forEach(el=>el.classList.toggle("hidden",!isAdmin));
+ document.querySelectorAll("[data-employee-only]").forEach(el=>el.classList.toggle("hidden",isAdmin));
+ document.querySelectorAll("[data-operational]").forEach(el=>el.classList.toggle("hidden",false));
+ if(!isAdmin){
+   $("employeeWelcome").textContent=`Olá, ${profile.full_name||"funcionário"}!`;
+   $("employeePanelName").textContent=`Sessão iniciada como ${email||"funcionário"}.`;
+   $("employeeClinicalAccess").textContent=profile.can_access_clinical?"Autorizado":"Não autorizado";
+ }
+}
+
+async function validateProfile(user){
+ const {data,error}=await db.from("profiles").select("id,full_name,role,active,can_access_clinical").eq("id",user.id).single();
+ if(error||!data)throw new Error("Perfil não encontrado. Contacte o administrador.");
+ if(!data.active)throw new Error("A sua conta está desactivada.");
+ if(!["admin","employee"].includes(data.role))throw new Error("Perfil de acesso inválido. Contacte o administrador.");
+ return data;
+}
+
+async function signIn(event){
+ event.preventDefault();$("loginButton").disabled=true;$("loginButton").textContent="A verificar...";showMessage("loginMessage","");
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value});
+  if(error)throw new Error("Email ou palavra-passe incorrectos.");
+  const profile=await validateProfile(data.user);displayApp(profile,data.user.email);
+  if(profile.role==="admin"){await navigate("dashboard");await loadDashboard();}
+  else{await navigate("employee-home");}
+ }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message||"Não foi possível entrar.",true);}
+ finally{$("loginButton").disabled=false;$("loginButton").textContent="Entrar no sistema";}
+}
+
+async function signOut(){const {error}=await db.auth.signOut();if(error){alert("Não foi possível terminar a sessão.");return;}currentProfile=null;$("loginForm").reset();displayLogin();}
+async function countRows(table,filters=[]){
+ let q=db.from(table).select("*",{count:"exact",head:true});for(const [col,val] of filters)q=q.eq(col,val);
+ const {count,error}=await q;if(error)throw error;return count??0;
+}
+async function loadDashboard(){
+ $("connectionStatus").textContent="A consultar...";$("dashboardNotice").textContent="A carregar indicadores...";
+ try{
+  const [patients,encounters,services,employees]=await Promise.all([
+   countRows("patients"),countRows("encounters"),countRows("services"),countRows("profiles",[["role","employee"],["active",true]])
+  ]);
+  $("countPatients").textContent=patients.toLocaleString("pt-PT");$("countEncounters").textContent=encounters.toLocaleString("pt-PT");
+  $("countServices").textContent=services.toLocaleString("pt-PT");$("countEmployees").textContent=employees.toLocaleString("pt-PT");
+  $("encountersPageCount").textContent=encounters.toLocaleString("pt-PT");$("connectionStatus").textContent="Ligação activa";
+  $("dashboardNotice").textContent="Indicadores consultados directamente na base de dados.";
+ }catch(error){$("connectionStatus").textContent="Erro de consulta";$("dashboardNotice").textContent="Não foi possível carregar todos os indicadores. Verifique as permissões de leitura.";console.error(error);}
+}
+async function loadPatients(){
+ const body=$("patientsTable");body.innerHTML='<tr><td colspan="5" class="empty">A carregar pacientes...</td></tr>';
+ try{
+  const {data,error}=await db.from("patients").select("id,process_number,full_name,birth_date,sex,phone,phone_secondary,address,identification_number,emergency_contact,blood_group,active").order("full_name").limit(500);
+  if(error)throw error;patientsCache=data||[];renderPatients(patientsCache);
+  const select=$("encounterPatient");if(select)select.innerHTML='<option value="">Seleccione um paciente</option>'+patientsCache.filter(p=>p.active).map(p=>`<option value="${p.id}">${escapeHTML(p.process_number)} — ${escapeHTML(p.full_name)}</option>`).join("");
+ }catch(error){body.innerHTML='<tr><td colspan="5" class="empty">Não foi possível consultar pacientes: '+escapeHTML(error.message)+'</td></tr>';console.error(error);}
+}
+function renderPatients(rows){
+ const body=$("patientsTable");if(!rows.length){body.innerHTML='<tr><td colspan="5" class="empty">Não existem pacientes para apresentar.</td></tr>';return;}
+ body.innerHTML=rows.map(p=>`<tr><td>${escapeHTML(p.process_number)}</td><td>${escapeHTML(p.full_name)}</td><td>${escapeHTML(p.phone||"—")}</td><td>${p.active?"Activo":"Inactivo"}</td><td><button class="table-action" data-patient-edit="${p.id}">Editar</button></td></tr>`).join("");
+ rows.forEach(p=>body.querySelector(`[data-patient-edit="${p.id}"]`)?.addEventListener("click",()=>editPatient(p)));
+}
+function resetPatientForm(){
+ $("patientForm").reset();$("patientId").value="";$("patientFormTitle").textContent="Cadastrar paciente";$("savePatientButton").textContent="Guardar paciente";$("cancelPatientEdit").classList.add("hidden");
+}
+function editPatient(p){
+ $("patientId").value=p.id;$("patientName").value=p.full_name;$("patientBirth").value=p.birth_date||"";$("patientSex").value=p.sex||"";
+ $("patientPhone").value=p.phone||"";$("patientPhone2").value=p.phone_secondary||"";$("patientAddress").value=p.address||"";
+ $("patientIdNumber").value=p.identification_number||"";$("patientBlood").value=p.blood_group||"";$("patientEmergency").value=p.emergency_contact||"";
+ $("patientFormTitle").textContent="Editar paciente · "+p.process_number;$("savePatientButton").textContent="Guardar alterações";$("cancelPatientEdit").classList.remove("hidden");$("patientForm").scrollIntoView({behavior:"smooth"});
+}
+async function savePatient(event){
+ event.preventDefault();const id=$("patientId").value;const user=(await db.auth.getUser()).data.user;
+ const payload={full_name:$("patientName").value.trim(),birth_date:$("patientBirth").value,sex:$("patientSex").value||null,
+ phone:$("patientPhone").value.trim(),phone_secondary:$("patientPhone2").value.trim()||null,address:$("patientAddress").value.trim()||null,
+ identification_number:$("patientIdNumber").value.trim()||null,blood_group:$("patientBlood").value||null,
+ emergency_contact:$("patientEmergency").value.trim()||null,updated_at:new Date().toISOString()};
+ if(!payload.full_name||!payload.birth_date||!payload.phone){showMessage("patientFormMessage","Nome, nascimento e Telefone 1 são obrigatórios.",true);return;}
+ try{
+  let result;
+  if(id)result=await db.from("patients").update(payload).eq("id",id);
+  else{
+   // Número único gerado no cliente; a chave UUID aleatória evita colisões práticas.
+   payload.process_number="EP-"+new Date().getFullYear()+"-"+crypto.randomUUID().slice(0,8).toUpperCase();
+   payload.active=true;payload.created_by=user.id;result=await db.from("patients").insert(payload);
+  }
+  if(result.error)throw result.error;
+  resetPatientForm();showMessage("patientFormMessage",id?"Paciente actualizado.":"Paciente cadastrado com sucesso.");
+  await loadPatients();await loadDashboard();
+ }catch(e){showMessage("patientFormMessage","Não foi possível guardar o paciente: "+e.message,true);console.error(e);}
+}
+function formatAOA(value){return Number(value).toLocaleString("pt-AO",{minimumFractionDigits:2,maximumFractionDigits:2})+" AOA";}
+function resetServiceForm(){
+ $("serviceForm").reset();$("serviceId").value="";$("serviceFormTitle").textContent="Cadastrar novo serviço";
+ $("saveServiceButton").textContent="Guardar serviço";$("cancelServiceEdit").classList.add("hidden");$("serviceMessage").textContent="";
+}
+async function loadServices(){
+ const body=$("servicesTable");body.innerHTML='<tr><td colspan="5" class="empty">A carregar...</td></tr>';
+ try{
+  const {data,error}=await db.from("services").select("id,name,category,description,price,active").order("name");
+  if(error)throw error;
+  if(!data?.length){body.innerHTML='<tr><td colspan="5" class="empty">Ainda não existem serviços cadastrados.</td></tr>';return;}
+  body.innerHTML=data.map(s=>`<tr>
+   <td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.category||"—")}</td><td>${formatAOA(s.price)}</td><td>${s.active?"Activo":"Inactivo"}</td>
+   <td><button class="table-action" data-edit="${s.id}">Editar</button><button class="table-action" data-toggle="${s.id}">${s.active?"Desactivar":"Activar"}</button></td>
+  </tr>`).join("");
+  data.forEach(s=>{
+   body.querySelector(`[data-edit="${s.id}"]`).addEventListener("click",()=>{
+    $("serviceId").value=s.id;$("serviceName").value=s.name;$("serviceCategory").value=s.category||"";
+    $("serviceDescription").value=s.description||"";$("servicePrice").value=s.price;
+    $("serviceFormTitle").textContent="Editar serviço";$("saveServiceButton").textContent="Guardar alterações";
+    $("cancelServiceEdit").classList.remove("hidden");$("serviceForm").scrollIntoView({behavior:"smooth",block:"start"});
+   });
+   body.querySelector(`[data-toggle="${s.id}"]`).addEventListener("click",async()=>{
+    const next=!s.active;if(!confirm(`Deseja ${next?"activar":"desactivar"} o serviço "${s.name}"?`))return;
+    try{const {error}=await db.from("services").update({active:next,updated_at:new Date().toISOString()}).eq("id",s.id);if(error)throw error;
+     showMessage("serviceMessage","Estado do serviço actualizado.");await loadServices();await loadDashboard();
+    }catch(e){showMessage("serviceMessage","Não foi possível alterar o estado: "+e.message,true);}
+   });
+  });
+ }catch(error){body.innerHTML='<tr><td colspan="5" class="empty">Erro ao carregar serviços. Verifique as permissões.</td></tr>';showMessage("serviceMessage",error.message,true);console.error(error);}
+}
+async function saveService(event){
+ event.preventDefault();const id=$("serviceId").value,name=$("serviceName").value.trim();
+ const category=$("serviceCategory").value.trim()||null,description=$("serviceDescription").value.trim()||null,price=Number($("servicePrice").value);
+ if(!name||!Number.isFinite(price)||price<=0){showMessage("serviceMessage","Introduza um nome e um preço válido.",true);return;}
+ const button=$("saveServiceButton");button.disabled=true;
+ try{
+  let result;
+  if(id)result=await db.from("services").update({name,category,description,price,updated_at:new Date().toISOString()}).eq("id",id);
+  else result=await db.from("services").insert({name,category,description,price,active:true});
+  if(result.error)throw result.error;
+  resetServiceForm();showMessage("serviceMessage",id?"Serviço actualizado com sucesso.":"Serviço cadastrado com sucesso.");
+  await loadServices();await loadDashboard();
+ }catch(error){showMessage("serviceMessage","Não foi possível guardar: "+error.message,true);}
+ finally{button.disabled=false;}
+}
+async function createEmployee(event){
+ event.preventDefault();
+ const name=$("employeeName").value.trim();
+ const email=$("employeeEmail").value.trim().toLowerCase();
+ const password=$("employeePassword").value;
+ const confirmation=$("employeePasswordConfirm").value;
+ const button=$("createEmployeeButton");
+ if(password!==confirmation){showMessage("employeeCreateMessage","As palavras-passe não coincidem.",true);return;}
+ if(password.length<10){showMessage("employeeCreateMessage","A palavra-passe deve ter pelo menos 10 caracteres.",true);return;}
+ button.disabled=true;button.textContent="A criar conta...";
+ showMessage("employeeCreateMessage","A validar autorização e a criar a conta...");
+ try{
+  const {data,error}=await db.functions.invoke("create-employee",{body:{full_name:name,email,password}});
+  if(error){let detail=error.message||"Falha ao chamar a função.";try{const payload=await error.context?.json?.();if(payload?.error)detail=payload.error;}catch(_){}throw new Error(detail);}
+  if(data?.error)throw new Error(data.error);
+  $("employeeForm").reset();
+  showMessage("employeeCreateMessage",data?.message||"Funcionário criado com sucesso.");
+  await loadEmployees();await loadDashboard();
+ }catch(error){
+  console.error("create-employee:",error);
+  showMessage("employeeCreateMessage","Não foi possível criar a conta: "+(error.message||"Erro inesperado."),true);
+ }finally{button.disabled=false;button.textContent="Criar conta de funcionário";}
+}
+async function loadEmployees(){
+ const body=$("employeesTable");body.innerHTML='<tr><td colspan="4" class="empty">A carregar...</td></tr>';
+ try{
+  const {data,error}=await db.from("profiles").select("id,full_name,role,active,can_access_clinical").eq("role","employee").order("full_name");
+  if(error)throw error;
+  if(!data?.length){body.innerHTML='<tr><td colspan="4" class="empty">Ainda não existem funcionários cadastrados.</td></tr>';return;}
+  body.innerHTML=data.map(p=>`<tr><td>${escapeHTML(p.full_name)}</td><td>${p.active?"Activo":"Inactivo"}</td><td>${p.can_access_clinical?"Autorizado":"Não autorizado"}</td>
+   <td><button class="table-action" data-state="${p.id}">${p.active?"Desactivar":"Activar"}</button><button class="table-action" data-clinical="${p.id}">${p.can_access_clinical?"Retirar acesso clínico":"Autorizar acesso clínico"}</button></td></tr>`).join("");
+  data.forEach(p=>{
+   const change=async(field,next,description)=>{
+    if(!confirm(`Deseja ${description} para ${p.full_name}?`))return;
+    try{
+     const {error}=await db.from("profiles").update({[field]:next,updated_at:new Date().toISOString()}).eq("id",p.id).eq("role","employee");
+     if(error)throw error;showMessage("employeeMessage","Permissão actualizada com sucesso.");await loadEmployees();await loadDashboard();
+    }catch(e){showMessage("employeeMessage","Não foi possível actualizar: "+e.message,true);}
+   };
+   body.querySelector(`[data-state="${p.id}"]`).addEventListener("click",()=>change("active",!p.active,p.active?"desactivar":"activar"));
+   body.querySelector(`[data-clinical="${p.id}"]`).addEventListener("click",()=>change("can_access_clinical",!p.can_access_clinical,p.can_access_clinical?"retirar o acesso clínico":"autorizar o acesso clínico"));
+  });
+ }catch(error){body.innerHTML='<tr><td colspan="4" class="empty">Erro ao carregar funcionários.</td></tr>';showMessage("employeeMessage",error.message,true);console.error(error);}
+}
+
+let encounterCart=[];
+let servicesCache=[];
+async function loadEncounterOptions(){
+ const {data,error}=await db.from("services").select("id,name,price,active").eq("active",true).order("name");
+ if(error)throw error;servicesCache=data||[];
+ $("encounterService").innerHTML='<option value="">Seleccione um serviço</option>'+servicesCache.map(s=>`<option value="${s.id}">${escapeHTML(s.name)} — ${formatAOA(s.price)}</option>`).join("");
+ await loadPatients();
+}
+function renderEncounterCart(){
+ const body=$("encounterItemsTable");
+ if(!encounterCart.length){body.innerHTML='<tr><td colspan="5" class="empty">Nenhum serviço adicionado.</td></tr>';$("encounterTotal").textContent=formatAOA(0);return;}
+ body.innerHTML=encounterCart.map((x,i)=>`<tr><td>${escapeHTML(x.service_name)}</td><td>${x.quantity}</td><td>${formatAOA(x.unit_price)}</td><td>${formatAOA(x.line_total)}</td><td><button class="table-action" type="button" data-cart-remove="${i}">Retirar</button></td></tr>`).join("");
+ body.querySelectorAll("[data-cart-remove]").forEach(b=>b.addEventListener("click",()=>{encounterCart.splice(Number(b.dataset.cartRemove),1);renderEncounterCart();}));
+ $("encounterTotal").textContent=formatAOA(encounterCart.reduce((s,x)=>s+x.line_total,0));
+}
+function updateCustomerType(){
+ const walk=$("customerType").value==="walk_in";
+ $("registeredPatientField").classList.toggle("hidden",walk);$("walkNameField").classList.toggle("hidden",!walk);
+ $("customerPhoneField").classList.toggle("hidden",!walk);$("customerPhone2Field").classList.toggle("hidden",!walk);
+ $("registeredContactNote").classList.toggle("hidden",walk);
+ $("encounterPatient").required=!walk;$("walkName").required=walk;$("customerPhone").required=walk;
+}
+async function saveEncounter(event){
+ event.preventDefault();
+ if(!encounterCart.length){showMessage("encounterMessage","Adicione pelo menos um serviço.",true);return;}
+ const user=(await db.auth.getUser()).data.user;const walk=$("customerType").value==="walk_in";
+ const patient=patientsCache.find(p=>p.id===$("encounterPatient").value);
+ if(!walk&&!patient){showMessage("encounterMessage","Seleccione um paciente.",true);return;}
+ const phone=walk?$("customerPhone").value.trim():(patient?.phone||"");
+ if(walk&&!phone){showMessage("encounterMessage","Telefone 1 é obrigatório para atendimento avulso.",true);return;}
+ if(walk&&!$("walkName").value.trim()){showMessage("encounterMessage","Introduza o nome do cliente avulso.",true);return;}
+ const total=encounterCart.reduce((s,x)=>s+x.line_total,0);
+ const payload={patient_id:walk?null:patient.id,employee_id:user.id,status:"open",notes:$("encounterNotes").value.trim()||null,
+ subtotal:total,discount_amount:0,total_amount:total,attended_at:new Date().toISOString(),customer_type:walk?"walk_in":"registered",
+ customer_name:walk?$("walkName").value.trim():patient.full_name,customer_phone:phone||null,
+ customer_phone_secondary:walk?($("customerPhone2").value.trim()||null):(patient?.phone_secondary||null)};
+ const btn=$("saveEncounterButton");btn.disabled=true;
+ try{
+  const {data:enc,error}=await db.from("encounters").insert(payload).select("id").single();if(error)throw error;
+  const rows=encounterCart.map(x=>({encounter_id:enc.id,service_id:x.service_id,service_name:x.service_name,unit_price:x.unit_price,quantity:x.quantity,line_total:x.line_total}));
+  const {error:itemError}=await db.from("encounter_items").insert(rows);if(itemError)throw itemError;
+  $("encounterForm").reset();encounterCart=[];renderEncounterCart();updateCustomerType();
+  showMessage("encounterMessage","Atendimento registado. Registe o pagamento na área de pagamentos quando aplicável.");
+  await loadEncounters();await loadDashboard();
+ }catch(e){showMessage("encounterMessage","Falha ao registar atendimento: "+e.message,true);console.error(e);}
+ finally{btn.disabled=false;}
+}
+async function loadEncounters(){
+ const body=$("encountersTable");body.innerHTML='<tr><td colspan="8" class="empty">A carregar...</td></tr>';
+ try{
+  let q=db.from("encounters").select("id,customer_name,customer_type,total_amount,status,attended_at,employee_id").order("attended_at",{ascending:false}).limit(100);
+  if(currentProfile?.role==="employee"){const u=(await db.auth.getUser()).data.user;q=q.eq("employee_id",u.id);}
+  const {data,error}=await q;if(error)throw error;
+  if(!data?.length){body.innerHTML='<tr><td colspan="8" class="empty">Ainda não existem atendimentos.</td></tr>';return;}
+  const ids=data.map(e=>e.id);const {data:payments,error:payError}=await db.from("payments").select("encounter_id,amount").in("encounter_id",ids);if(payError)throw payError;
+  const paidBy={};(payments||[]).forEach(p=>paidBy[p.encounter_id]=(paidBy[p.encounter_id]||0)+Number(p.amount||0));
+  body.innerHTML=data.map(e=>{const total=Number(e.total_amount||0),paid=paidBy[e.id]||0,balance=Math.max(0,total-paid);return `<tr><td>${new Date(e.attended_at).toLocaleString("pt-PT")}</td><td>${escapeHTML(e.customer_name||"Paciente registado")}</td><td>${e.customer_type==="walk_in"?"Avulso":"Com processo"}</td><td>${formatAOA(total)}</td><td>${formatAOA(paid)}</td><td>${formatAOA(balance)}</td><td>${balance<=0?'<span class="status">Pago</span>':escapeHTML(e.status)}</td><td>${balance>0?`<button class="table-action" data-payment="${e.id}">Receber</button>`:'—'}</td></tr>`;}).join("");
+  body.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>openPaymentPanel(data.find(e=>e.id===b.dataset.payment),paidBy[b.dataset.payment]||0)));
+ }catch(e){body.innerHTML=`<tr><td colspan="8" class="empty">Erro ao consultar: ${escapeHTML(e.message)}</td></tr>`;}
+}
+function openPaymentPanel(encounter,paid){
+ if(!encounter)return;const total=Number(encounter.total_amount||0),balance=Math.max(0,total-paid);
+ $("paymentEncounterId").value=encounter.id;$("paymentEncounterLabel").textContent=`${encounter.customer_name||"Paciente"} · Atendimento ${encounter.id.slice(0,8)}`;
+ $("paymentTotal").textContent=formatAOA(total);$("paymentPaid").textContent=formatAOA(paid);$("paymentBalance").textContent=formatAOA(balance);
+ $("paymentAmount").value=balance.toFixed(2);$("paymentAmount").max=balance.toFixed(2);$("paymentAmount").placeholder=`Máximo: ${formatAOA(balance)}`;
+ $("paymentMessage").textContent="";$("paymentPanel").classList.remove("hidden");$("paymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function savePayment(event){
+ event.preventDefault();const encounterId=$("paymentEncounterId").value,amount=Number($("paymentAmount").value),method=$("paymentMethod").value,reference=$("paymentReference").value.trim()||null;
+ if(!encounterId||!Number.isFinite(amount)||amount<=0){showMessage("paymentMessage","Introduza um valor válido.",true);return;}
+ const btn=$("savePaymentButton");btn.disabled=true;
+ try{
+  const {data:enc,error:encError}=await db.from("encounters").select("id,total_amount,employee_id,customer_name").eq("id",encounterId).single();if(encError)throw encError;
+  const {data:existing,error:existingError}=await db.from("payments").select("amount").eq("encounter_id",encounterId);if(existingError)throw existingError;
+  const paid=(existing||[]).reduce((sum,p)=>sum+Number(p.amount||0),0),balance=Math.max(0,Number(enc.total_amount||0)-paid);
+  if(amount>balance+0.0001)throw new Error(`O valor excede o saldo em dívida de ${formatAOA(balance)}.`);
+  const user=(await db.auth.getUser()).data.user;
+  const {data:payment,error:paymentError}=await db.from("payments").insert({encounter_id:encounterId,received_by:user.id,amount,payment_method:method,reference_number:reference,paid_at:new Date().toISOString()}).select("id").single();if(paymentError)throw paymentError;
+  const receiptNumber=`REC-${new Date().toISOString().replace(/[-:TZ.]/g,"").slice(0,14)}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+  const {error:receiptError}=await db.from("receipts").insert({encounter_id:encounterId,receipt_number:receiptNumber,issued_by:user.id,issued_at:new Date().toISOString(),total_amount:amount});
+  if(receiptError){showMessage("paymentMessage",`Pagamento registado, mas não foi possível emitir o recibo: ${receiptError.message}. Guarde esta referência de pagamento: ${payment.id}`,true);await loadEncounters();await loadFinance();return;}
+  const remaining=Math.max(0,balance-amount);showMessage("paymentMessage",`Pagamento registado com sucesso. Recibo: ${receiptNumber}. ${remaining>0?`Saldo restante: ${formatAOA(remaining)}.`:"Atendimento totalmente pago."}`);
+  renderReceipt({receiptNumber,customerName:enc.customer_name||"Cliente",amount,method,reference,paidAt:new Date().toISOString(),total:Number(enc.total_amount||0),paidBefore:paid,remaining});
+  $("paymentReference").value="";await loadEncounters();await loadFinance();
+  if(remaining<=0){$("paymentAmount").value="";}
+ }catch(e){showMessage("paymentMessage","Não foi possível registar o pagamento: "+e.message,true);console.error(e);}
+ finally{btn.disabled=false;}
+}
+
+function renderReceipt(r){
+ const methodNames={cash:"Dinheiro",transfer:"Transferência",tpa:"TPA",other:"Outro"};
+ const el=$("receiptPreview");
+ el.innerHTML=`<div class="receipt-paper"><h2>EPICENTRO — CENTRO MÉDICO</h2><div class="receipt-sub">RECIBO DE PAGAMENTO</div>
+ <div class="receipt-line"><span>N.º do recibo</span><strong>${escapeHTML(r.receiptNumber)}</strong></div>
+ <div class="receipt-line"><span>Data de emissão</span><strong>${new Date(r.paidAt).toLocaleString("pt-PT")}</strong></div>
+ <div class="receipt-line"><span>Cliente</span><strong>${escapeHTML(r.customerName)}</strong></div>
+ <div class="receipt-line"><span>Método de pagamento</span><strong>${methodNames[r.method]||"Outro"}</strong></div>
+ ${r.reference?`<div class="receipt-line"><span>Referência</span><strong>${escapeHTML(r.reference)}</strong></div>`:""}
+ <div class="receipt-line"><span>Valor recebido</span><strong class="receipt-total">${formatAOA(r.amount)}</strong></div>
+ <div class="receipt-line"><span>Total do atendimento</span><strong>${formatAOA(r.total)}</strong></div>
+ <div class="receipt-line"><span>Pago antes deste movimento</span><strong>${formatAOA(r.paidBefore)}</strong></div>
+ <div class="receipt-line"><span>Saldo após pagamento</span><strong>${formatAOA(r.remaining)}</strong></div>
+ <div class="receipt-foot">Pagamento registado no EPICENTRO — Centro Médico.<br>Conserve este recibo para efeitos de confirmação.</div>
+ <div class="action-row no-print" style="margin-top:20px"><button type="button" class="primary-btn" id="printReceiptButton">Imprimir / Guardar em PDF</button></div></div>`;
+ el.classList.remove("hidden");
+ $("printReceiptButton").addEventListener("click",()=>{document.body.classList.add("printing");window.print();document.body.classList.remove("printing");});
+ el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+let adminPaymentRows=[];
+async function loadFinance(){
+ const user=(await db.auth.getUser()).data.user;
+ let q=db.from("payments").select("id,encounter_id,amount,payment_method,paid_at,received_by").order("paid_at",{ascending:false}).limit(1000);
+ if(currentProfile?.role==="employee")q=q.eq("received_by",user.id);
+ const {data,error}=await q;if(error)throw error;
+ const rows=data||[];
+ if(currentProfile?.role==="employee"){
+  const sum=rows.reduce((a,p)=>a+Number(p.amount||0),0);
+  $("myFinanceTotal").textContent=formatAOA(sum);$("myFinanceCount").textContent=String(rows.length);
+  $("myFinanceTable").innerHTML=rows.length?rows.map(p=>`<tr><td>${new Date(p.paid_at).toLocaleString("pt-PT")}</td><td>${formatAOA(p.amount)}</td><td>${escapeHTML(p.payment_method)}</td><td>${p.encounter_id.slice(0,8)}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">Sem pagamentos registados.</td></tr>';
+  return {sum,count:rows.length};
+ }
+ adminPaymentRows=rows;
+ const encounterIds=[...new Set(rows.map(p=>p.encounter_id))];
+ const [{data:encounters,error:encErr},{data:profiles,error:profErr}]=await Promise.all([
+  db.from("encounters").select("id,customer_name,patient_id,total_amount,employee_id,attended_at,status").order("attended_at",{ascending:false}).limit(1000),
+  db.from("profiles").select("id,full_name")
+ ]);
+ if(encErr)throw encErr;if(profErr)throw profErr;
+ const encMap=Object.fromEntries((encounters||[]).map(e=>[e.id,e]));
+ const profileMap=Object.fromEntries((profiles||[]).map(p=>[p.id,p.full_name||"Funcionário"]));
+ const paidBy={};rows.forEach(p=>paidBy[p.encounter_id]=(paidBy[p.encounter_id]||0)+Number(p.amount||0));
+ const debtRows=(encounters||[]).map(e=>({e,total:Number(e.total_amount||0),paid:paidBy[e.id]||0,balance:Math.max(0,Number(e.total_amount||0)-(paidBy[e.id]||0))})).filter(x=>x.balance>0.009);
+ const methodLabel={cash:"Dinheiro",tpa:"TPA",transfer:"Transferência",other:"Outro"};
+ function renderAdminPayments(){
+  const term=$("paymentsSearch").value.trim().toLocaleLowerCase("pt"),method=$("paymentsMethod").value,from=$("paymentsFrom").value,to=$("paymentsTo").value;
+  const filtered=rows.filter(p=>{const e=encMap[p.encounter_id]||{};const who=profileMap[p.received_by]||p.received_by||"";const date=(p.paid_at||"").slice(0,10);const hay=[e.customer_name,p.encounter_id,who,p.received_by].join(" ").toLocaleLowerCase("pt");return (!term||hay.includes(term))&&(!method||p.payment_method===method)&&(!from||date>=from)&&(!to||date<=to);});
+  const sum=filtered.reduce((a,p)=>a+Number(p.amount||0),0);
+  $("adminPaymentsTotal").textContent=formatAOA(sum);$("adminPaymentsCount").textContent=String(filtered.length);
+  $("paymentsTable").innerHTML=filtered.length?filtered.map(p=>{const e=encMap[p.encounter_id]||{};return `<tr><td>${new Date(p.paid_at).toLocaleString("pt-PT")}</td><td>${escapeHTML(e.customer_name||"Cliente avulso")}</td><td>${p.encounter_id.slice(0,8)}</td><td>${formatAOA(p.amount)}</td><td>${methodLabel[p.payment_method]||escapeHTML(p.payment_method||"Outro")}</td><td>${escapeHTML(profileMap[p.received_by]||p.received_by?.slice(0,8)||"—")}</td></tr>`;}).join(""):'<tr><td colspan="6" class="empty">Nenhum pagamento corresponde aos filtros.</td></tr>';
+ }
+ const debtSum=debtRows.reduce((a,x)=>a+x.balance,0);$("adminDebtTotal").textContent=formatAOA(debtSum);
+ $("debtsTable").innerHTML=debtRows.length?debtRows.map(x=>`<tr><td>${x.e.attended_at?new Date(x.e.attended_at).toLocaleDateString("pt-PT"):"—"}</td><td>${escapeHTML(x.e.customer_name||"Cliente avulso")}</td><td>${x.e.id.slice(0,8)}</td><td>${escapeHTML(profileMap[x.e.employee_id]||x.e.employee_id?.slice(0,8)||"—")}</td><td>${formatAOA(x.total)}</td><td>${formatAOA(x.paid)}</td><td><strong>${formatAOA(x.balance)}</strong></td></tr>`).join(""):'<tr><td colspan="7" class="empty">Não existem atendimentos com saldo em dívida.</td></tr>';
+ renderAdminPayments();
+ return {sum:rows.reduce((a,p)=>a+Number(p.amount||0),0),count:rows.length};
+}
+
+async function loadReports(){
+ const from=$("reportFrom").value,to=$("reportTo").value;
+ const [{count:patients,error:patientErr},{data:allEnc,error:encErr},{data:payments,error:payErr},{data:profiles,error:profileErr},{data:items,error:itemErr}]=await Promise.all([
+  db.from("patients").select("id",{count:"exact",head:true}),
+  db.from("encounters").select("id,employee_id,total_amount,attended_at,status").order("attended_at",{ascending:false}).limit(2000),
+  db.from("payments").select("id,encounter_id,amount,payment_method,paid_at,received_by").order("paid_at",{ascending:false}).limit(3000),
+  db.from("profiles").select("id,full_name"),
+  db.from("encounter_items").select("encounter_id,service_name,quantity,line_total").limit(5000)
+ ]);
+ if(patientErr)throw patientErr;if(encErr)throw encErr;if(payErr)throw payErr;if(profileErr)throw profileErr;if(itemErr)throw itemErr;
+ const inRange=v=>{const d=String(v||"").slice(0,10);return (!from||d>=from)&&(!to||d<=to);};
+ const encounters=(allEnc||[]).filter(e=>inRange(e.attended_at));
+ const encounterSet=new Set(encounters.map(e=>e.id));
+ const paid=(payments||[]).filter(p=>inRange(p.paid_at));
+ const paymentsByEncounter={};paid.forEach(p=>paymentsByEncounter[p.encounter_id]=(paymentsByEncounter[p.encounter_id]||0)+Number(p.amount||0));
+ const billed=encounters.reduce((a,e)=>a+Number(e.total_amount||0),0);
+ const received=paid.reduce((a,p)=>a+Number(p.amount||0),0);
+ const paidForSelected=Object.entries(paymentsByEncounter).reduce((a,[id,v])=>a+(encounterSet.has(id)?v:0),0);
+ const debt=encounters.reduce((a,e)=>a+Math.max(0,Number(e.total_amount||0)-(payments||[]).filter(p=>p.encounter_id===e.id).reduce((x,p)=>x+Number(p.amount||0),0)),0);
+ $("reportPatients").textContent=String(patients||0);$("reportEncounters").textContent=String(encounters.length);$("reportBilled").textContent=formatAOA(billed);$("reportPayments").textContent=formatAOA(received);$("reportDebt").textContent=formatAOA(debt);
+ const names=Object.fromEntries((profiles||[]).map(p=>[p.id,p.full_name||"Funcionário"]));
+ const emp={};encounters.forEach(e=>{const k=e.employee_id||"unknown";if(!emp[k])emp[k]={visits:0,billed:0,received:0};emp[k].visits++;emp[k].billed+=Number(e.total_amount||0);});
+ paid.forEach(p=>{const enc=(allEnc||[]).find(e=>e.id===p.encounter_id);if(enc&&encounterSet.has(enc.id)){const k=enc.employee_id||"unknown";if(!emp[k])emp[k]={visits:0,billed:0,received:0};emp[k].received+=Number(p.amount||0);}});
+ const empRows=Object.entries(emp).sort((a,b)=>b[1].visits-a[1].visits);
+ $("reportEmployees").innerHTML=empRows.length?empRows.map(([id,v])=>`<tr><td>${escapeHTML(names[id]||id.slice(0,8))}</td><td>${v.visits}</td><td>${formatAOA(v.billed)}</td><td>${formatAOA(v.received)}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">Sem atendimentos neste período.</td></tr>';
+ const service={};(items||[]).filter(i=>encounterSet.has(i.encounter_id)).forEach(i=>{const k=i.service_name||"Serviço sem nome";if(!service[k])service[k]={qty:0,total:0};service[k].qty+=Number(i.quantity||0);service[k].total+=Number(i.line_total||0);});
+ const svcRows=Object.entries(service).sort((a,b)=>b[1].qty-a[1].qty);
+ $("reportServices").innerHTML=svcRows.length?svcRows.map(([name,v])=>`<tr><td>${escapeHTML(name)}</td><td>${v.qty}</td><td>${formatAOA(v.total)}</td></tr>`).join(""):'<tr><td colspan="3" class="empty">Sem serviços registados neste período.</td></tr>';
+ const methodNames={cash:"Dinheiro",tpa:"TPA",transfer:"Transferência",other:"Outro"},methods={};paid.forEach(p=>{const k=p.payment_method||"other";if(!methods[k])methods[k]={count:0,total:0};methods[k].count++;methods[k].total+=Number(p.amount||0);});
+ const methodRows=Object.entries(methods).sort((a,b)=>b[1].total-a[1].total);
+ $("reportMethods").innerHTML=methodRows.length?methodRows.map(([k,v])=>`<tr><td>${methodNames[k]||escapeHTML(k)}</td><td>${v.count}</td><td>${formatAOA(v.total)}</td></tr>`).join(""):'<tr><td colspan="3" class="empty">Sem pagamentos neste período.</td></tr>';
+}
+async function loadAudit(){
+ const {data,error}=await db.from("audit_logs").select("created_at,actor_id,action,table_name,record_id,details").order("created_at",{ascending:false}).limit(200);
+ if(error)throw error;
+ $("auditTable").innerHTML=data?.length?data.map(a=>`<tr><td>${new Date(a.created_at).toLocaleString("pt-PT")}</td><td>${a.actor_id||"—"}</td><td>${escapeHTML(a.action)}</td><td>${escapeHTML(a.table_name)}</td><td>${escapeHTML(JSON.stringify(a.details||{}))}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sem registos de auditoria disponíveis.</td></tr>';
+}
+const pageTitles={dashboard:"Visão geral","employee-home":"Meu painel",patients:"Pacientes",encounters:"Atendimentos",services:"Serviços e preços",employees:"Funcionários",payments:"Pagamentos",reports:"Relatórios",audit:"Auditoria","my-finance":"Minha faturação"};
+async function navigate(page){
+ if(!pageTitles[page])return;
+ if(currentProfile?.role==="employee" && !["employee-home","patients","encounters","my-finance"].includes(page))return;
+ if(currentProfile?.role==="admin" && page==="employee-home")return;
+ document.querySelectorAll(".page").forEach(s=>s.classList.add("hidden"));$("page-"+page).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("topTitle").textContent=pageTitles[page];
+ $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
+ if(page==="patients")await loadPatients();
+ if(page==="encounters"){await loadEncounterOptions();await loadEncounters();}
+ if(page==="services")await loadServices();if(page==="employees")await loadEmployees();if(page==="dashboard")await loadDashboard();
+ if(page==="payments")await loadFinance();if(page==="my-finance")await loadFinance();if(page==="reports")await loadReports();if(page==="audit")await loadAudit();
+}
+
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+$("loginForm").addEventListener("submit",signIn);$("logoutButton").addEventListener("click",signOut);
+$("refreshDashboard").addEventListener("click",loadDashboard);$("refreshPatients").addEventListener("click",loadPatients);$("refreshPatients2").addEventListener("click",loadPatients);
+$("patientForm").addEventListener("submit",savePatient);$("cancelPatientEdit").addEventListener("click",resetPatientForm);
+$("encounterForm").addEventListener("submit",saveEncounter);$("customerType").addEventListener("change",updateCustomerType);
+$("paymentForm").addEventListener("submit",savePayment);$("closePaymentPanel").addEventListener("click",()=>$("paymentPanel").classList.add("hidden"));
+$("addEncounterService").addEventListener("click",()=>{const id=$("encounterService").value;const service=servicesCache.find(s=>s.id===id);const quantity=Number($("encounterQuantity").value);
+ if(!service||!Number.isInteger(quantity)||quantity<1){showMessage("encounterMessage","Seleccione um serviço e uma quantidade válida.",true);return;}
+ encounterCart.push({service_id:service.id,service_name:service.name,unit_price:Number(service.price),quantity,line_total:Number(service.price)*quantity});renderEncounterCart();$("encounterService").value="";$("encounterQuantity").value="1";});
+$("refreshEncounters").addEventListener("click",loadEncounters);$("reportFrom").addEventListener("change",()=>loadReports().catch(e=>alert(e.message)));$("reportTo").addEventListener("change",()=>loadReports().catch(e=>alert(e.message)));$("clearReportFilters").addEventListener("click",()=>{$("reportFrom").value="";$ ("reportTo").value="";loadReports().catch(e=>alert(e.message));});$("refreshMyFinance").addEventListener("click",()=>loadFinance().catch(e=>alert(e.message)));$("refreshReports").addEventListener("click",()=>loadReports().catch(e=>alert(e.message)));
+$("refreshPayments").addEventListener("click",()=>loadFinance().catch(e=>alert(e.message)));["paymentsSearch","paymentsMethod","paymentsFrom","paymentsTo"].forEach(id=>$(id).addEventListener(id==="paymentsSearch"?"input":"change",()=>loadFinance().catch(e=>alert(e.message))));$("clearPaymentFilters").addEventListener("click",()=>{["paymentsSearch","paymentsMethod","paymentsFrom","paymentsTo"].forEach(id=>$(id).value="");loadFinance().catch(e=>alert(e.message));});
+$("serviceForm").addEventListener("submit",saveService);$("cancelServiceEdit").addEventListener("click",resetServiceForm);
+$("refreshServices").addEventListener("click",loadServices);$("refreshEmployees").addEventListener("click",loadEmployees);$("employeeForm").addEventListener("submit",createEmployee);
+$("patientSearch").addEventListener("input",e=>{const term=e.target.value.toLocaleLowerCase("pt");renderPatients(patientsCache.filter(p=>[p.full_name,p.process_number,p.phone].some(v=>(v||"").toLocaleLowerCase("pt").includes(term))));});
+$("menuToggle").addEventListener("click",()=>{$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");});
+$("overlay").addEventListener("click",()=>{$("sidebar").classList.remove("open");$("overlay").classList.remove("show");});
+async function restoreSession(){
+ const {data,error}=await db.auth.getSession();if(error||!data.session){displayLogin();return;}
+ try{
+  const profile=await validateProfile(data.session.user);displayApp(profile,data.session.user.email);
+  if(profile.role==="admin"){await navigate("dashboard");await loadDashboard();}
+  else{await navigate("employee-home");}
+ }catch(error){await db.auth.signOut();displayLogin();showMessage("loginMessage",error.message,true);}
+}
+
+restoreSession();
+</script>
+</body>
+</html>
