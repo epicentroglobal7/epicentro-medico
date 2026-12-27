@@ -84,7 +84,7 @@
       color: #333;
     }
 
-    input, select {
+    input {
       width: 100%;
       padding: 14px;
       border: 1px solid #ddd;
@@ -94,7 +94,7 @@
       background: #fff;
     }
 
-    input:focus, select:focus {
+    input:focus {
       border-color: #ed4b12;
     }
 
@@ -111,12 +111,75 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .secondary-button {
+      background: #333;
+      margin-top: 15px;
+    }
+
+    .message {
+      display: none;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      display: block;
+      background: #fff0ed;
+      color: #b42318;
+    }
+
+    .success {
+      display: block;
+      background: #edf8f0;
+      color: #176b35;
+    }
+
     .footer {
       text-align: center;
       color: #888;
       font-size: 12px;
       margin-top: 25px;
       line-height: 1.7;
+    }
+
+    .dashboard {
+      display: none;
+    }
+
+    .dashboard h3 {
+      margin-bottom: 12px;
+    }
+
+    .welcome {
+      text-align: center;
+      color: #555;
+      line-height: 1.7;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .role {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 20px;
+      background: #fff0e9;
+      color: #d94312;
+      font-weight: bold;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
@@ -127,50 +190,74 @@
 
     <header class="brand">
       <div class="logo">E</div>
-
       <h1>EPICENTRO</h1>
       <h2>CENTRO MÉDICO</h2>
-
       <p>
         Sistema Integrado de Gestão de Pacientes e Serviços
       </p>
     </header>
 
-    <h3>Acesso ao Sistema</h3>
+    <!-- ÁREA DE LOGIN -->
+    <section id="loginSection">
 
-    <form id="loginForm">
+      <h3>Acesso ao Sistema</h3>
 
-      <label for="perfil">Perfil de acesso</label>
+      <form id="loginForm">
 
-      <select id="perfil" required>
-        <option value="">Selecione o perfil</option>
-        <option value="admin">Administrador</option>
-        <option value="funcionario">Funcionário</option>
-      </select>
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="Introduza o seu email"
+          autocomplete="username"
+          required
+        >
 
-      <label for="utilizador">Utilizador</label>
+        <label for="senha">Palavra-passe</label>
+        <input
+          id="senha"
+          type="password"
+          placeholder="Introduza a palavra-passe"
+          autocomplete="current-password"
+          required
+        >
 
-      <input
-        id="utilizador"
-        type="text"
-        placeholder="Nome de utilizador"
-        required
-      >
+        <button id="loginButton" type="submit">
+          Entrar no sistema
+        </button>
 
-      <label for="senha">Palavra-passe</label>
+      </form>
 
-      <input
-        id="senha"
-        type="password"
-        placeholder="Introduza a palavra-passe"
-        required
-      >
+      <div id="loginMessage" class="message" role="status"
+           aria-live="polite"></div>
 
-      <button type="submit">
-        Entrar no sistema
+    </section>
+
+    <!-- ÁREA APÓS AUTENTICAÇÃO -->
+    <section id="dashboardSection" class="dashboard">
+
+      <h3 id="welcomeTitle">Acesso confirmado</h3>
+
+      <div class="welcome">
+        A sua autenticação foi validada.
+        <br>
+        Perfil de acesso:
+        <br>
+        <span id="userRole" class="role"></span>
+        <br><br>
+        <span id="userName"></span>
+      </div>
+
+      <div id="dashboardMessage" class="message success">
+        A sua conta está autenticada.
+        O painel de gestão será disponibilizado na próxima etapa.
+      </div>
+
+      <button id="logoutButton" class="secondary-button" type="button">
+        Terminar sessão
       </button>
 
-    </form>
+    </section>
 
     <p class="footer">
       EPICENTRO CENTRO MÉDICO<br>
@@ -179,15 +266,179 @@
 
   </main>
 
-  <script>
-    document.getElementById("loginForm")
-      .addEventListener("submit", function(event) {
-        event.preventDefault();
+  <!-- Biblioteca oficial do Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-        alert(
-          "O sistema de autenticação será ligado ao Supabase na próxima etapa."
+  <script>
+    // CONFIGURAÇÃO DO PROJECTO SUPABASE
+    const SUPABASE_URL =
+      "https://pzeonudyqktbejuemwuv.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_h9HOAG4TKtDNz5qPA3LRKg_lWJtn716";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+
+    const userName = document.getElementById("userName");
+    const userRole = document.getElementById("userRole");
+
+    function showMessage(message, type) {
+      loginMessage.textContent = message;
+      loginMessage.className = "message " + type;
+    }
+
+    function clearMessage() {
+      loginMessage.textContent = "";
+      loginMessage.className = "message";
+    }
+
+    function showLogin() {
+      loginSection.style.display = "block";
+      dashboardSection.style.display = "none";
+    }
+
+    function showDashboard(profile) {
+      loginSection.style.display = "none";
+      dashboardSection.style.display = "block";
+
+      userName.textContent = profile.full_name;
+
+      userRole.textContent =
+        profile.role === "admin"
+          ? "ADMINISTRADOR"
+          : "FUNCIONÁRIO";
+    }
+
+    async function validateProfile(user) {
+
+      const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("id, full_name, role, active, can_access_clinical")
+        .eq("id", user.id)
+        .single();
+
+      if (error || !profile) {
+        throw new Error(
+          "Não foi possível encontrar o perfil desta conta. Contacte o administrador."
         );
-      });
+      }
+
+      if (profile.active !== true) {
+        throw new Error(
+          "Esta conta encontra-se desactivada. Contacte o administrador."
+        );
+      }
+
+      if (!["admin", "employee"].includes(profile.role)) {
+        throw new Error(
+          "O perfil desta conta não tem uma função válida."
+        );
+      }
+
+      return profile;
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      clearMessage();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("senha").value;
+
+      loginButton.disabled = true;
+      loginButton.textContent = "A verificar acesso...";
+
+      try {
+
+        const { data, error } = await supabaseClient.auth
+          .signInWithPassword({
+            email: email,
+            password: password
+          });
+
+        if (error) {
+          throw new Error("Email ou palavra-passe incorrectos.");
+        }
+
+        const profile = await validateProfile(data.user);
+
+        showDashboard(profile);
+
+      } catch (error) {
+
+        await supabaseClient.auth.signOut();
+
+        showLogin();
+
+        showMessage(
+          error.message || "Não foi possível efectuar o acesso.",
+          "error"
+        );
+
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Entrar no sistema";
+      }
+    }
+
+    async function handleLogout() {
+      const { error } = await supabaseClient.auth.signOut();
+
+      if (error) {
+        alert("Não foi possível terminar a sessão. Tente novamente.");
+        return;
+      }
+
+      showLogin();
+      loginForm.reset();
+      clearMessage();
+    }
+
+    // Verificar sessão existente ao abrir a página
+    async function checkExistingSession() {
+
+      try {
+
+        const { data, error } = await supabaseClient.auth.getSession();
+
+        if (error || !data.session) {
+          showLogin();
+          return;
+        }
+
+        const profile = await validateProfile(data.session.user);
+
+        showDashboard(profile);
+
+      } catch (error) {
+
+        await supabaseClient.auth.signOut();
+        showLogin();
+
+        showMessage(
+          error.message || "A sessão não pôde ser validada.",
+          "error"
+        );
+      }
+    }
+
+    loginForm.addEventListener("submit", handleLogin);
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", handleLogout);
+
+    checkExistingSession();
+
   </script>
 
 </body>
